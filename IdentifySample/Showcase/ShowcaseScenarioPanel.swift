@@ -631,6 +631,25 @@ enum ShowcaseScenarios {
                               get: { SDKOcrConfig.shared.readsParentNames },
                               set: { SDKOcrConfig.shared.readsParentNames = $0 })
                       ]),
+
+                .init(title: "Fener",
+                      note: "Tek ekran taramada düğme örnek uygulamanındır (externalTorchOn, onTorchAvailability).",
+                      controls: [
+                        .flag(title: "showsTorchButton",
+                              note: "Kapalıyken kimlik ekranında fener düğmesi çıkmaz.",
+                              get: { ScannerConfiguration.showsTorchButtonDefault },
+                              set: { ScannerConfiguration.showsTorchButtonDefault = $0 }),
+                        .flag(title: "autoTorch",
+                              note: "Karanlıkta belge bulunamazsa fener yanar, kart kadraja girince söner. Kullanıcının kapattığı fener kendiliğinden yanmaz.",
+                              get: { ScannerAutomation.default.autoTorch },
+                              set: { ScannerAutomation.default.autoTorch = $0 }),
+                        .action(title: "Eşik: ISO 1400, 4 sn (varsayılan)",
+                                note: "autoTorchISO ve autoTorchDelay, ön ve arka yüz.",
+                                run: { setAutoTorchThreshold(iso: 1400, delay: 4.0) }),
+                        .action(title: "Eşik: ISO 900, 2 sn",
+                                note: "Fener daha az karanlıkta ve daha erken yanar.",
+                                run: { setAutoTorchThreshold(iso: 900, delay: 2.0) })
+                      ]),
                 limitGroup(.idCard),
             ]
 
@@ -920,6 +939,14 @@ enum ShowcaseScenarios {
                                 note: "Hak bitince akış başarısız biter.",
                                 run: { limits.set(SDKModuleLimits(comparison: .manual(2), onExhausted: .fail), for: module) })
                      ])
+    }
+
+    /// Otomatik fenerin eşikleri. Arka yüz kendi zamanlama ayarını kullandığı için ikisi birlikte yazılır.
+    private static func setAutoTorchThreshold(iso: Float, delay: TimeInterval) {
+        ScannerTimingConfig.default.autoTorchISO = iso
+        ScannerTimingConfig.default.autoTorchDelay = delay
+        ScannerTimingConfig.idBack.autoTorchISO = iso
+        ScannerTimingConfig.idBack.autoTorchDelay = delay
     }
 
     /// Kadrajda birden fazla yüz görülünce yapılacak iş.
