@@ -172,8 +172,20 @@ struct IdCardSingleScreenCustomView: View {
             } else {
                 viewModel.scanFront(document: document)
             }
+        case .failure(ScanningError.manualCaptureRejected(let reason)):
+            // Politika "Başarısız bitir" seçiliyse elle çekim sebebiyle biter (`ManualCapturePolicy`).
+            reject(manualFailureText(reason))
         case .failure(let error):
             reject(error.localizedDescription)
+        }
+    }
+
+    private func manualFailureText(_ reason: ManualCaptureRejection) -> String {
+        switch reason {
+        case .wrongSide:                    return (side == .back ? SDKKeyword.scannerTurnToBackId : .scannerTurnToFrontId).localized
+        case .cardNotFound, .wrongDocument: return SDKKeyword.scannerNotDetectedId.localized
+        case .cardTilted:                   return SDKKeyword.scannerTiltedId.localized
+        case .blurry, .looseCrop:           return SDKKeyword.scannerUnreadableId.localized
         }
     }
 
