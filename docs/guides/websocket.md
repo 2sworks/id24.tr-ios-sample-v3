@@ -122,10 +122,11 @@ SDK kopmayı birbirinden bağımsız üç kaynaktan anlar:
 2. Soket kopması: `SDKWebSocket` disconnect bildirimi. Sunucunun normal kapanışı (4110, 4111,
    4112) yalnızca görüşme sürerken ve medya hattı düşmüşse kopma sayılır, diğer durumlarda loglanır.
 3. Heartbeat: görüntülü görüşme modülünde (bekleme odası ve görüşme) SDK `heartbeatIntervalSeconds`
-   (varsayılan 10 sn) aralıkla PING gönderir. Üst üste 4 PING cevapsız kalırsa bağlantı ölü sayılır
-   ve soket 4109 ile kapanır; varsayılan aralıkla bu yaklaşık 40 sn sürer. Log satırı ve kapanış
-   nedeni bu durumda "3 ardışık PING için PONG alınamadı" yazar, cevapsız PING sayısı yine 4'tür.
-   Kapatmak için `isHeartbeatEnabled = false`.
+   (varsayılan 10 sn) aralıkla PING gönderir. Son PONG'dan (ya da heartbeat başlangıcından,
+   çağrının çalmaya başladığı andan) bu yana 4 aralık geçerse bağlantı ölü sayılır ve soket 4109
+   ile kapanır; varsayılan aralıkla bu 40 sn eder. Bu sürede duruma göre 3 ya
+   da 4 PING cevapsız kalır. Bu yüzden log satırı ve kapanış nedeni aralık sayısını ve süreyi yazar:
+   "4 PING aralığı (40 sn) boyunca PONG alınamadı". Kapatmak için `isHeartbeatEnabled = false`.
 
 Üç kaynak da aynı noktaya çıkar. `.connectionErr` yalnızca bir kez gönderilir, tekrarlar yok
 sayılır. Yeniden bağlantı başarılı olunca bayrak sıfırlanır.
@@ -321,7 +322,7 @@ Bu kapanışları SDK kendisi yapar ve kod close frame ile sunucuya da gider.
 | 4106 | `callCompleted` | Host görüşmeden sonra soketi `disconnectSocket(reason: .callCompleted)` ile kapatırsa gider. SDK bu kodu kendisi kullanmaz |
 | 4107 | `pingTimeout` | Panel görüşmeyi `PING_TIMEOUT` sebebiyle kapattı. SDK'nın kendi tespit ettiği ölü bağlantı 4109 ile kapanır |
 | 4108 | `ringingTimeout` | Çağrı çaldı ama `ringingTimeout` süresince (varsayılan 300 sn) yanıtlanmadı |
-| 4109 | `heartbeatTimeout` | Heartbeat 4 tur boyunca PONG alamadı (varsayılan aralıkla yaklaşık 40 sn), bağlantı ölü sayıldı |
+| 4109 | `heartbeatTimeout` | Heartbeat 4 PING aralığı boyunca PONG alamadı (varsayılan aralıkla 40 sn), bağlantı ölü sayıldı |
 
 > ⚠️ Sürüm notu: `4106` önceden `heartbeatTimeout` idi. Heartbeat zaman aşımı 4109'a taşındı,
 > 4106 artık `callCompleted`. Sunucu tarafındaki eşlemeyi güncelleyin.
