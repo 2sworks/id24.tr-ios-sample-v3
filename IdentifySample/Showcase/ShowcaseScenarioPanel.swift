@@ -631,6 +631,60 @@ enum ShowcaseScenarios {
                               get: { SDKOcrConfig.shared.readsParentNames },
                               set: { SDKOcrConfig.shared.readsParentNames = $0 })
                       ]),
+
+                .init(title: "Fener",
+                      note: "Tek ekran taramada düğme örnek uygulamanındır (externalTorchOn, onTorchAvailability).",
+                      controls: [
+                        .flag(title: "showsTorchButton",
+                              note: "Kapalıyken kimlik ekranında fener düğmesi çıkmaz.",
+                              get: { ScannerConfiguration.showsTorchButtonDefault },
+                              set: { ScannerConfiguration.showsTorchButtonDefault = $0 }),
+                        .flag(title: "autoTorch",
+                              note: "Karanlıkta belge bulunamazsa fener yanar, kart kadraja girince söner. Kullanıcının kapattığı fener kendiliğinden yanmaz.",
+                              get: { ScannerAutomation.default.autoTorch },
+                              set: { ScannerAutomation.default.autoTorch = $0 }),
+                        .action(title: "Eşik: ISO 1400, 4 sn (varsayılan)",
+                                note: "autoTorchISO ve autoTorchDelay, ön ve arka yüz.",
+                                run: { setAutoTorchThreshold(iso: 1400, delay: 4.0) }),
+                        .action(title: "Eşik: ISO 900, 2 sn",
+                                note: "Fener daha az karanlıkta ve daha erken yanar.",
+                                run: { setAutoTorchThreshold(iso: 900, delay: 2.0) })
+                      ]),
+
+                .init(title: "Manuel Çek reddi",
+                      note: "ScannerAutomation.default.manualCapturePolicy. Kare kontrolden geçmeyince düğmeye basışta ne olacağı.",
+                      controls: [
+                        .action(title: "Yönerge (varsayılan)",
+                                note: "Kare alınmaz, yönerge çıkar.",
+                                run: { setManualCapture { $0 = .default } }),
+                        .action(title: "Kareyi al, okut",
+                                note: ".captureAndValidate: kare okunur ve yüklenir, sonucu sunucu verir.",
+                                run: { setManualCapture { $0.action = .captureAndValidate; $0.appliesTo = ManualCaptureRejection.allCases } }),
+                        .action(title: "Başarısız bitir",
+                                note: ".captureAndFail: hiçbir şey yüklenmez, sebebin hata mesajı çıkar.",
+                                run: { setManualCapture { $0.action = .captureAndFail; $0.appliesTo = ManualCaptureRejection.allCases } }),
+                        .action(title: "Yalnız ters yüzde başarısız bitir",
+                                note: "appliesTo: [.wrongSide]. Öbür sebeplerde yönerge kalır.",
+                                run: { setManualCapture { $0.action = .captureAndFail; $0.appliesTo = [.wrongSide] } }),
+                        .action(title: "Eşik: 0 ret (varsayılan)",
+                                note: "rejectsBeforeAction. İlk reddedilen basışta uygulanır.",
+                                run: { setManualCapture { $0.rejectsBeforeAction = 0 } }),
+                        .action(title: "Eşik: 2 ret",
+                                note: "İlk iki basış yalnız yönerge gösterir, üçüncüde uygulanır.",
+                                run: { setManualCapture { $0.rejectsBeforeAction = 2 } }),
+                        .action(title: "Kartı çevirin: canlı (varsayılan)",
+                                note: "wrongSideGuidance .live. Kamera öbür yüzü görünce.",
+                                run: { setManualCapture { $0.wrongSideGuidance = .live } }),
+                        .action(title: "Kartı çevirin: canlı ve basışta",
+                                note: ".liveAndManualTap",
+                                run: { setManualCapture { $0.wrongSideGuidance = .liveAndManualTap } }),
+                        .action(title: "Kartı çevirin: yalnız basışta",
+                                note: ".manualTap",
+                                run: { setManualCapture { $0.wrongSideGuidance = .manualTap } }),
+                        .action(title: "Kartı çevirin: kapalı",
+                                note: ".off",
+                                run: { setManualCapture { $0.wrongSideGuidance = .off } })
+                      ]),
                 limitGroup(.idCard),
             ]
 
@@ -920,6 +974,19 @@ enum ShowcaseScenarios {
                                 note: "Hak bitince akış başarısız biter.",
                                 run: { limits.set(SDKModuleLimits(comparison: .manual(2), onExhausted: .fail), for: module) })
                      ])
+    }
+
+    /// Otomatik fenerin eşikleri. Arka yüz kendi zamanlama ayarını kullandığı için ikisi birlikte yazılır.
+    private static func setAutoTorchThreshold(iso: Float, delay: TimeInterval) {
+        ScannerTimingConfig.default.autoTorchISO = iso
+        ScannerTimingConfig.default.autoTorchDelay = delay
+        ScannerTimingConfig.idBack.autoTorchISO = iso
+        ScannerTimingConfig.idBack.autoTorchDelay = delay
+    }
+
+    /// Manuel Çek reddinin politikası; bütün tarayıcılara, SDK'nın kimlik ekranı dahil, uygulanır.
+    private static func setManualCapture(_ change: (inout ManualCapturePolicy) -> Void) {
+        change(&ScannerAutomation.default.manualCapturePolicy)
     }
 
     /// Kadrajda birden fazla yüz görülünce yapılacak iş.

@@ -740,6 +740,79 @@ IdentityScannerView(profile: .turkishIDFront, configuration: cfg) { … }
 | `facePhotoCheck` | Vesikalık canlıda görülüp çekilen fotoğrafta bulunamazsa (üstünde el varsa) çekimi kabul etmez. | Fotoğrafta vesikalık aranmaz. |
 | `guidanceSpeech` | Ekrandaki yönerge her değiştiğinde sesli okunur (modülün sesli okuma modu açıksa). | Yalnızca tarama başındaki talimat okunur. |
 
+#### Manuel Çek reddi — `manualCapturePolicy`
+
+Kullanıcı **Manuel Çek**'e bastığında kare yine denetlenir: kart var mı, doğru yüz mü, net mi.
+Denetimden geçmeyen kare varsayılan olarak alınmaz, ekranda bir yönerge çıkar ve düğme yeniden
+basılabilir. Kullanıcı kartın yanlış yüzünü gösteriyorsa bu, düğme çalışmıyor gibi görünebilir.
+`manualCapturePolicy` ile reddedilen basışta ne olacağını siz seçersiniz. Ayar uygulama kodundan
+verilir, panelden gelmez.
+
+```swift
+// Uygulama açılırken; SDK'nın kimlik ekranı dahil bütün tarayıcılar
+ScannerAutomation.default.manualCapturePolicy = ManualCapturePolicy(
+    action: .captureAndFail,              // taramayı başarısız bitir, hata mesajını göster
+    appliesTo: [.wrongSide],              // yalnız kartın öbür yüzü görünüyorsa
+    rejectsBeforeAction: 1,               // ilk yanlış basış yalnız yönerge gösterir
+    wrongSideGuidance: .liveAndManualTap  // yönerge "kartı çevirin" der
+)
+
+// Yalnız kendi açtığınız bir tarayıcı için
+var cfg = ScannerConfiguration.default
+cfg.automation.manualCapturePolicy.action = .captureAndValidate
+```
+
+##### `action`: reddedilen basışta ne olur
+
+| Değer | Kullanıcı ne görür | Teknik |
+|---|---|---|
+| `.guide` (varsayılan) | Kare alınmaz, yönerge çıkar, düğme yeniden basılabilir. | Önceki sürümlerin davranışı. 2 retten sonra bulanık kare ve gevşek kesim yine geçer. Zorunlu elle modda anahtar kelimesi okunmayan kare de geçer. |
+| `.captureAndValidate` | Kare alınır, kimlik ekranı onu okuyup yükler. Sunucu reddederse olağan "tekrar deneyin" ya da hak bitince hata mesajı çıkar. | Belge `isManualCapture == true` ve `manualCaptureRejection` (ret sebebi) dolu teslim edilir. |
+| `.captureAndFail` | Tarama kapanır, sebebin hata mesajı çıkar ("Kartın arka yüzü görünüyor. Lütfen kartı çevirip ön yüzünü gösterin." gibi). "Tamam"dan sonra aynı yüz yeniden taranır. Hiçbir şey yüklenmez. | Tarayıcı `ScanningError.manualCaptureRejected(sebep)` ile biter. Kendi ekranınızda bu hatayı iptalden ayırın. |
+
+##### `appliesTo`: hangi sebeplerde uygulanır
+
+Varsayılan: hepsi. Listede olmayan sebep `.guide` davranışında kalır.
+
+| Sebep | Ne demek | Kimlik ekranındaki hata mesajı (`.captureAndFail`) |
+|---|---|---|
+| `.cardNotFound` | Karede kart yok. Kartın kenarları ne basılan karede ne de düğmeyi açan karede bulundu. | `ScannerNotDetectedId` |
+| `.cardTilted` | Kart var ama çok eğik; temiz kesilemiyor. | `ScannerTiltedId` |
+| `.wrongSide` | Kartın öbür yüzü görünüyor (yalnız TC kimlik). Ön yüz taranırken MRZ'nin en az 2 satırı, arka yüz taranırken ön yüzün TC no ve tarih düzeni okundu. | `ScannerTurnToFrontId` / `ScannerTurnToBackId` |
+| `.wrongDocument` | Bir şey var ama beklenen belge değil; belgenin anahtar kelimeleri okunmadı. | `ScannerNotDetectedId` |
+| `.blurry` | Kare çok bulanık: netlik otomatik çekim tabanının (`captureSharpnessFloor`) %80'inin altında. | `ScannerUnreadableId` |
+| `.looseCrop` | Kesim kart gibi durmuyor: kenarlar gevşek sınırla bulundu, yazı kesimi doldurmuyor. | `ScannerUnreadableId` |
+
+Bir basışta ilk bulunan sebep karar verir. `.wrongSide` ek bir okuma ister (yaklaşık bir OCR
+geçişi); bu okuma yalnız politika bu sebebe bakıyorsa yapılır. Varsayılan ayarda basış eskisi
+kadar sürer.
+
+##### `rejectsBeforeAction`: kaç yanlış basış yalnız yönerge gösterir
+
+Varsayılan `0`. Kullanıcıya kartı düzeltmesi için birkaç şans verir. Sayaç bir çekim başarılı olunca ve tarama
+yeniden başlayınca sıfırlanır. Eksi değer `0` sayılır.
+
+| Değer | 1. yanlış basış | 2. yanlış basış | 3. yanlış basış |
+|---|---|---|---|
+| `0` | `action` | `action` | `action` |
+| `1` | yönerge | `action` | `action` |
+| `2` | yönerge | yönerge | `action` |
+
+Düğmenin ne zaman çıktığı ayrı ayarlardır: `ScannerTimingConfig.manualCaptureHintDelay`
+(otomatik çekimsiz geçen saniye) ve `ScannerTimingConfig.maxAutoCaptureFails` (başarısız
+otomatik çekim sayısı). Düğmeyi tamamen `manualCaptureFallback = false` kapatır.
+
+##### `wrongSideGuidance`: "kartı çevirin" yönergesi ne zaman çıkar
+
+Yalnız TC kimlikte.
+
+| Değer | Ne zaman |
+|---|---|
+| `.live` (varsayılan) | Kamera öbür yüzü görmeye devam ettikçe, basmadan önce. Hızlı çekim yolu gerekir. |
+| `.manualTap` | Yalnız öbür yüz görünürken Manuel Çek'e basılınca; "kartı çerçeveye yerleştirin" yönergesinin yerine. |
+| `.liveAndManualTap` | İkisi birden. |
+| `.off` | Hiç. Tarayıcı yine doğru yüzü bekler, yalnız yönerge çıkmaz. |
+
 #### Alan kilitleme
 
 `fieldLocking` açıkken tarayıcı her alanı bir kez geçerli okuyunca kilitler ve o alanı yeniden
