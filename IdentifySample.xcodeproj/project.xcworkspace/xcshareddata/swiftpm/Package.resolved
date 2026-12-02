@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/2sworks/id24.tr-ios-sdk-spm",
       "state" : {
-        "revision" : "b138a197d26c7551101d594db4a357a5185f8978",
-        "version" : "3.3.0"
+        "revision" : "f3fe6b69df0cf3f6b59ebf6f65fd869b3bd1ec74",
+        "version" : "3.3.1"
       }
     },
     {
