@@ -16,7 +16,7 @@ Köprünün iskelet dosyaları bu klasörde.
 `https://github.com/2sworks/id24.tr-ios-sdk-spm`
 (XCFramework + OpenSSL ve WebRTC). Uygulama target'ının iOS Deployment Target'ı en az 15.0 olmalı.
 
-Dependency Rule'u `Exact Version` yapın (ör. `3.3.0`). 2.x ve 3.x aynı depodan dağıtılıyor;
+Dependency Rule'u `Exact Version` yapın (ör. `3.3.1`). 2.x ve 3.x aynı depodan dağıtılıyor;
 Xcode'un varsayılan *Up to Next Major* kuralı en son etiketten başladığı için yanlış sürümü
 çekebilir. Ayrıntı: [ana README §1](../../../README.md#1-paketi-ekleyin-swift-package-manager).
 

@@ -1,7 +1,7 @@
 # NFC — Kimlik/Pasaport Çip Okuma
 
 Kimlik doğrulamanın en güçlü kanıtı: belgedeki **çipin** okunması. SDK, tam bir ICAO
-yığını taşır (BAC/PACE ile anahtar anlaşması → Secure Messaging → veri grupları) ve çipteki
+yığını taşır (PACE ya da BAC ile anahtar anlaşması → Secure Messaging → veri grupları) ve çipteki
 fotoğraf/kimlik verisini güvenle çıkarır. Çipe erişimin anahtarı, bir önceki OCR adımında
 okunan üç MRZ alanıdır: **seri no + doğum tarihi + son geçerlilik tarihi**.
 
@@ -199,6 +199,8 @@ sonuç `setupSDK(onFinished:)`'a gelir:
 - **KPS ile okuma (3.3.0):** anahtar doğruyken okuma koparsa anahtar düzeltme ekranı açılmaz.
   Çip anahtarı kabul ettiyse ya da oturum çipe ulaşmadan kapandıysa hata, okuma sınırına ve
   anahtar hakkına sayılmaz.
+- **Önce PACE, sonra BAC (3.3.1):** çip destekliyorsa önce PACE denenir, olmazsa BAC ile okunur.
+  Ayar gerekmez.
 - **MRZ yanlış okunmuşsa:** `showEditScreen = true` + `saveManualDates()` ile kullanıcı
   düzeltebilir; agent uzaktan da NFC düzeltme başlatabilir (`editNfcProcess` soket aksiyonu).
 - **Çipsiz belge:** SDK'da çipsiz belgeye özel bir ekran ya da event durumu yok.

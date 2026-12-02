@@ -25,6 +25,10 @@ geçerli olan tek kuralı açıklıyor: iş mantığını SDK'nın dışından y
 
 Aynı projede üç yöntemi birlikte kullanabilirsiniz.
 
+3.3.1'de ekran yazan projeleri ilgilendiren iki nokta var. Herhangi bir ekranı override ederseniz
+[randevulu görüşme](appointment.md) varsayılan olarak kapanır. [Ekran korumasını](screen-protection.md)
+açtıysanız kendi açtığınız sayfalara `.sdkScreenCaptureProtected()` ekleyin.
+
 ---
 
 ## A) Tam Ekran Override

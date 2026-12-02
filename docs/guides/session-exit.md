@@ -179,6 +179,8 @@ gelen `terminateCall` karar sayılmaz ve sonuç üretmez, bkz. [4.5](#45-sonuç-
 |---|---|---|---|---|
 | `userExited` | `cancelled` | İlk ekranda geri butonu (`coordinator.popBack()`) | Host'un kök ekranı | 4102 |
 | `userExited` | `cancelled` | `IdentifyManager.shared.killSDKByUser` (panele `quitSDKOnMobile` gider) | — | 4101 |
+| `userExited` | `cancelled` | Randevu kartında "Çık" onaylandı (3.3.1). Randevu geçerli kalır | Host'un kök ekranı | Socket 4000 ile kapanır, kayıtta 4102 |
+| `noSignLanguageAgent` | `cancelled` | İşaret dili bilen temsilci yok bildirimi onaylandı (3.3.1) | Host'un kök ekranı | 4121 |
 | `hostQuit` | `cancelled` | Host `quitSDK(callback:)` çağırdı (önceden sonuç üretilmediyse) | callback'teki controller: `showThankYouPage`'e bakılmadan ThankYou döner, `false` verdiyseniz göstermeyin | 4101 |
 | `hostExit` | `cancelled` | Host `exitSDK()` çağırdı | — | 4102 |
 | `hostForceQuit` | `cancelled` | Host `forceQuitSDK()` çağırdı | — | 4103 |
@@ -815,6 +817,7 @@ Derinlik kullanımını `selfieWithLivenessTrueDepth` ile seçersiniz (`.automat
 | Yüz uyuşmadı, hak var | Çağrılmaz. İpuçlarıyla tekrar denenir | | | |
 | Hak bitti, atlama izinli | `approved / allModulesCompleted` | `[selfieWithLiveness]` | ThankYou, başarılı | 4100 |
 | Hak bitti, atlama kapalı | `notCompleted / moduleFailed` | `[]` | ThankYou, tamamlanamadı | 4101 |
+| Video 3 kez büyük geldi ya da yüklenemedi (3.3.1) | Uyarıdan sonra akış sıradaki modülle sürer. Tek/son modülse `approved / allModulesCompleted` | `[selfieWithLiveness]` | ThankYou, başarılı | 4100 |
 | Cihaz seçilen modu desteklemiyor (akış kurulurken anlaşıldı) | `faceTrackingFallback`'e göre Selfie gelir ya da modül çıkar | `[selfieWithLiveness]` | | |
 | Cihazın desteklemediği, ekranın içinde anlaşıldı | Uyarıdan sonra modül atlanır, akış sıradaki modülle sürer. Tek/son modülse `approved / allModulesCompleted` | `[selfieWithLiveness]` | ThankYou, başarılı | 4100 |
 
@@ -879,6 +882,8 @@ ve [WebSocket → Görüşmenin Kapanışı](websocket.md#görüşmenin-kapanı�
 | Görüşme `terminateCall` gelmeden kapandı, akış bitti | `notCompleted / userEndedCall` | 4100 |
 | Temsilci statü seçmeden ya da bağlantı sorunuyla kapattı | Çağrılmaz. Bağlantı Koptu, ardından bekleme odası | |
 | Çağrı cevaplanmadı / cevapsız çağrı | Çağrılmaz. Müşteri bekleme odasında kalır | |
+| İşaret dili bilen temsilci yok, müşteri "Tamam"a bastı (3.3.1) | `cancelled / noSignLanguageAgent` | 4121 |
+| Randevu kartından çıkıldı (3.3.1) | `cancelled / userExited` | 4000, kayıtta 4102 |
 | Oda başka bir oturumda | `error / roomOccupied` | 4120 |
 
 ---

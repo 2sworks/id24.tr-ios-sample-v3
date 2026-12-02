@@ -730,7 +730,7 @@ IdentityScannerView(profile: .turkishIDFront, configuration: cfg) { … }
 
 | Anahtar | Açıkken ne yapar | Kapatınca |
 |---|---|---|
-| `autoTorch` (varsayılan kapalı) | Sahne çok karanlıksa ve belge 4 sn boyunca bulunamazsa feneri açar. Kameranın elle kapatılması da karanlık sahne sayılır. | Fener yalnızca kullanıcı ya da host açarsa yanar. |
+| `autoTorch` (varsayılan kapalı) | Sahne çok karanlıksa ve belge 4 sn boyunca bulunamazsa feneri açar. Kameranın elle kapatılması da karanlık sahne sayılır. 3.3.1'den itibaren taramada bir kez yanar ve kart kadraja girince söner. Kullanıcı feneri kapattıysa yanmaz. | Fener yalnızca kullanıcı ya da host açarsa yanar. |
 | `ultraWideLensSwitch` | Belge kadrajı dolduruyor ama geniş lens netleyemiyorsa (belge çok yakın) ultra-geniş lense geçer ve "uzaklaştırın" der. | Geniş lenste kalır; kullanıcının kartı netlik gelene kadar uzaklaştırması gerekir. |
 | `wideLensRecovery` | Ultra-geniş lensten geniş lense kendiliğinden döner (senaryolar aşağıda). | Ultra-geniş lense geçildiyse tarama bitene kadar orada kalınır. |
 | `manualCaptureFallback` | Otomatik çekim zorlanınca **Elle çek** düğmesini gösterir: `manualCaptureHintDelay` sn geçince ya da `maxAutoCaptureFails` kez başarısız denemeden sonra. | Düğme hiç çıkmaz. Tarayıcı başarılı olana ya da kullanıcı ekrandan çıkana kadar otomatik çekimi dener. |
@@ -865,6 +865,11 @@ ScannerTimingConfig.idBack.exposureBoostEV = 1.0
 ```
 
 #### Fener düğmesi
+
+3.3.1'den itibaren kullanıcının fener kararı korunur: kapattığı fener kendiliğinden yeniden yanmaz,
+yaktığı fener kart kadraja girince sönmez. `externalTorchOn` ile gelen değişiklik de kullanıcının
+kararı sayılır. Arka yüz taraması yeni bir taramadır: otomatik yanan fener söner. Ortam karanlıksa ve
+kullanıcı feneri kapatmadıysa yeniden yanabilir.
 
 Fener düğmesini (tarayıcının kendi düğmesi ve hazır kimlik ekranının üst çubuğundaki düğme)
 `ScannerConfiguration.showsTorchButton` ile gizlersiniz. Varsayılan olarak görünür.

@@ -7,6 +7,36 @@ Güncel kurulum ve dökümantasyon için [README](README.md)'ye dönebilirsiniz.
 
 ## IdentifySDK
 
+### 3.3.1
+
+**Kırıcı değişiklik**
+- `SDKFlowEndReason` ve `SDKSocketCloseCode`'a `noSignLanguageAgent`, `ScanningError`'a `manualCaptureRejected` eklendi. Bu enum'larda `default` olmadan `switch` yazan uygulama derlenmez; `@unknown default` ekleyin.
+
+**Yeni**
+- Ekran görüntüsü ve ekran kaydı koruması: `screenCaptureProtectionEnabled`, varsayılan kapalı ([Ekran Koruması](docs/guides/screen-protection.md)).
+- Canlılıklı selfie videosu: sunucuda `liveness_recording` açık ve uygulama izin vermişse (`selfieWithLivenessVideoEnabled`, varsayılan kapalı) oval kontrolünün videosu kaydedilip yükleniyor ([Video Kaydı](IdentifySample/Modules/SelfieWithLiveness/SelfieWithLiveness.md#video-kaydı-331)).
+- "Manuel Çek"e basılıp kare kontrolden geçmediğinde ne olacağı seçilebiliyor: yönerge (varsayılan), kareyi okutmak ya da taramayı hata mesajıyla bitirmek (`ScannerAutomation.default.manualCapturePolicy`).
+- Görüşme: randevulu görüşme. Müşteri bekleme ekranından randevu alıyor, saatini değiştiriyor ya da iptal ediyor ([Randevulu Görüşme](docs/guides/appointment.md)).
+- Görüşme: işaret dili bilen temsilci yoksa bekleme ekranında bildirim çıkıyor, düğme oturumu kapatıyor ([İşaret Dili](IdentifySample/Modules/SignLang/SignLang.md#temsilci-yoksa-331)).
+
+**Değişti**
+- NFC: çip destekliyorsa önce PACE, sonra BAC deneniyor.
+- Görüşme: işaret dili ekranı açıkken müşteri kuyruğa alınmıyor, "Devam Et"ten sonra bağlanıyor.
+- Görüşme: kamera geçişleri sırayla yapılıyor; geçiş sürerken gelen istek geçişi kesmiyor. Geçiş adımları loga milisaniyeyle yazılıyor.
+
+**Düzeltildi**
+- Selfie + canlılık adımı panelde "başladı" görünüyor.
+- Sunucu kurulum yanıtındaki ayarları (`socket_auth`, `liveness_recording`, `request_max_body_size`, `short_term_usage`, `encrypted_turn_credential`, `sdk_log_api_url`) metin yerine sayı ya da `true`/`false` olarak gönderince `setupSDK` hata veriyordu. Artık üç biçim de okunuyor, kurulum tamamlanıyor.
+- SMS doğrulamada doğru kod yanlış sayılabiliyordu: sunucu `verifyTan` yanıtının `data` alanını sayı olarak gönderince yanıt okunamıyordu. Artık doğru kod girilince adım geçiyor.
+- Canlılık hareket sırası boş ya da tanınmayan kodlarla gelince adım hareketsiz geçilmiyor, varsayılan dört hareket isteniyor.
+- `ws_url` boş ya da geçersizse `setupSDK` hemen, sebebi yazan bir hatayla dönüyor. Önceden uygulama çökebiliyordu.
+- Kimlik taramasında kullanıcı feneri kapatınca fener birkaç saniye sonra kendiliğinden yeniden yanıyordu. Artık kullanıcının kararı korunuyor; uygulamanın kendi fener düğmesi (`externalTorchOn`) de böyle sayılıyor. Otomatik fener bir taramada bir kez yanıyor ve kart kadraja girince sönüyor. Arka yüz taramasında ortam karanlıksa yeniden yanabiliyor.
+- Adres ekranında PDF sınırı 5 MB yazıyor (önceden 15 MB yazıyordu).
+- Anahtar raporu (`lastKeyReport`) iki eksik anahtarı göstermiyordu: `.onlineSilent` loglamada `logOnlineSecretKey`, akışta NFC adımı varken de `AESKey` (uygulama KPS verisini kendisi verse bile). Bu anahtarlar verilmemişse rapor artık eksik olarak gösteriyor ve `hasProblem` `true` dönüyor.
+- Xcode Quick Help açıklamaları koddaki davranışla aynı.
+- NFC: görüşmede temsilcinin başlattığı NFC okuması iptal ya da zaman aşımıyla bitince ekran görüşmeye dönüyor.
+- Görüşme: cevapsız çağrıdan sonra çalma duruyor, temsilcinin sonraki araması yeni çağrı olarak çalıyor.
+
 ### 3.3.0
 
 **Kırıcı değişiklik**

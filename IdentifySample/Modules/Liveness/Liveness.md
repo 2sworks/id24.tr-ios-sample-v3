@@ -198,6 +198,8 @@ Metni ezmek: `SDKLocalization.shared.setOverride(key: .livenessTts, language: .t
   isteneceğini host daraltabilir.
 - **Adım sırası neden rastgele?** `RoomResponse.data?.liveness` dizisi sırayı belirler —
   replay saldırılarını zorlaştırmak için oturum başına değişebilir.
+- **Sıra boş ya da tanınmayan kodlarla gelirse (3.3.1):** varsayılan dört hareket istenir, adım
+  hareketsiz geçilmez.
 - **Cihaz desteklemiyorsa ne olur?** Göz kırpma/gülümseme ve baş çevirme ARKit
   blend shape'lerinden okunur; bu yüzden modül **ARKit yüz takibi ister** (TrueDepth kamera
   ya da A12+ çip). TrueDepth'siz A11 ve öncesi cihazlarda (iPhone 8, iPad 7…) çalışamaz; model

@@ -73,7 +73,7 @@ IdentifyManager.shared.setupSDK(
 | `onFinished` | `(@MainActor (SDKFlowOutcome) -> Void)?` | `nil` | Oturum nasıl biterse bitsin tam bir kez çağrılır (3.1.0) |
 | `showNFCNotFoundPage` | `Bool?` | `false` | `true`: NFC donanımı olmayan cihazda da NFC modülü akışta kalır, NFC ekranı açılır (ayrı bilgi sayfası yok) |
 | `supportU18` | `Bool?` | `false` | 18 yaş altı desteği |
-| `AESKey` | `String?` | `""` | Sunucudan şifreli gelen MRZ alanlarını çözen anahtar. NFC anahtar düzeltmesinde (`updateReadNFCKeys`) gönderilen alanları da bu anahtar şifreler. NFC adımı varsa `kpsData` verseniz de anahtarı verin; `lastKeyReport` bu durumda anahtarı `.notRequired` (GEREKMİYOR) gösterir |
+| `AESKey` | `String?` | `""` | Sunucudan şifreli gelen MRZ alanlarını çözen anahtar. NFC anahtar düzeltmesinde (`updateReadNFCKeys`) gönderilen alanları da bu anahtar şifreler. NFC adımı varsa `kpsData` verseniz de anahtarı verin; vermezseniz `lastKeyReport` anahtarı `.missing` (SAĞLANMADI) gösterir |
 | `enableAutoRotateOCR` | `Bool?` | `false` | Yamuk çekilmiş kimlik fotoğrafı düzeltilsin mi |
 | `ttsEnabled` | `Bool?` | `false` | Sesli okumayı açmanın kısa yolu (`defaultMode .off` ise `.native` yapar) |
 | `callback` | `@MainActor (SDKWebSocket?, RoomResponse, SDKWebError?) -> ()` | — | Kurulumun sonucu (aşağıda) |
@@ -105,16 +105,17 @@ yaradıkları:
 | Alan | Etki |
 |---|---|
 | `modules` | Modüllerin sırası; akış bu listeye göre kurulur |
-| `ws_url` | Soket adresi |
+| `ws_url` | Soket adresi. Boş ya da geçersizse `setupSDK` sebebi yazan bir hatayla hemen döner (3.3.1) |
 | `ws_secret_key` | STUN/TURN kimlik servisinin anahtarı |
 | `socket_auth` | `"1"` ise soket bağlantısına HMAC token eklenir |
 | `nfc/selfie/ocr_comparison_count` | Her modülün deneme hakkı. Hak bitince modül atlanabilir |
 | `active_comparison_result_skip_module` | Aktif karşılaştırma sonucuna göre modül atlama |
 | `encrypted_turn_credential`, `short_term_usage` | TURN kimlik modu → [TURN & WebRTC](turn-webrtc.md) |
-| `liveness`, `liveness_recording`, `liveness_report*` | Canlılık adımlarının sırası, kayıt ve rapor ayarları |
+| `liveness`, `liveness_recording`, `liveness_report*` | Canlılık adımlarının sırası, kayıt ve rapor ayarları. `liveness_recording`, uygulama izin verdiyse [canlılıklı selfie videosunu](../../IdentifySample/Modules/SelfieWithLiveness/SelfieWithLiveness.md#video-kaydı-331) da açar (3.3.1) |
 | `video_record_speech*`, `speech_expected_sentence`, `video_record_duration` | Kısa videoda sesli okuma doğrulaması. `video_record_duration` milisaniye cinsinden (6000 = 6 sn). Doğrulama okunacak metne göre açılır: `video_record_read_text` (yoksa `speech_expected_sentence`) doluysa açık, boşsa kapalıdır. `video_record_speech` bayrağı bunu değiştirmez |
 | `agent_view_scale` | Görüşmede agent görüntüsünün oranı |
 | `hide_call_answer_screen` | Çağrı cevaplama ekranını gizler, zil çalmaz. `hideCallAnswerScreen` her oda yanıtında bu değerle yeniden yazılır. Hazır görüşme ekranı çağrıyı kendisi yanıtlar; kendi ekranınızda `acceptCall()`'u siz çağırın ([CallScreen](../../IdentifySample/Modules/CallScreen/CallScreen.md)) |
+| `appointment_enabled` | `true` ise [randevulu görüşme](appointment.md) açılabilir (3.3.1). Yalnız JSON `true` sayılır |
 | `request_max_body_size` | Yükleme boyutu sınırı (sunucu belirler) |
 | `sdk_log_api_url` | Online logların gönderildiği adres |
 

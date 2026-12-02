@@ -63,6 +63,7 @@ Kamera/ARKit ve çizim sizin; ölçüm, durum makinesi, çekim zamanı, yükleme
 | `isSessionActive` / `sessionGeneration` gözlenir | AR/kamera oturumunun ne zaman açılıp duraklatılacağı (çekimden sonra kapanır, hata alert'i kapanınca yeniden açılır) |
 | `SDKSelfieWithLivenessConfig` (init'e) | Süreler (tutma 3 sn, küçük oval 1 sn, çekim gecikmesi 1 sn), oval oranları (0.50 / 0.75), ARKit eşikleri |
 | `trueDepthMode` (init'e) | Ekranın yolu: `path` = `.arkit` / `.vision` / `.unsupported` |
+| Video kaydı açıkken (`isRecordingEnabled`) her karede `recordVideoFrame(_:at:)` | Oval kontrolünün videosu: [Video Kaydı](#video-kaydı-331) (3.3.1) |
 
 ### ViewModel'de ne yapılamaz
 
@@ -110,6 +111,58 @@ struct MySwlView: View {
 `SDKTheme.shared.navBar.routeButtons[.selfieWithLiveness] = SDKNavBarButtons(showsHelp: true)`. SDK düğmeye
 işlev bağlamaz, `onHelp` vermezseniz basılınca bir şey olmaz;
 işlev vermek ya da kendi düğmenizi eklemek için [Başlık Çubuğu Düğmeleri](../Modules.md#başlık-çubuğu-düğmeleri).
+
+## Video Kaydı (3.3.1)
+
+Oval kontrolünün videosu kaydedilip selfie'den sonra sunucuya yüklenir. Kayıt için iki koşul
+birlikte gerekir:
+
+1. Sunucuda `liveness_recording` açık.
+2. Uygulama izin vermiş. Önce kendi ekranınızda müşteriden onay alın, sonra bu adımdan önce verin:
+
+```swift
+IdentifyManager.shared.selfieWithLivenessVideoEnabled = true   // varsayılan false
+```
+
+`setupSDK` bu değeri değiştirmez. Onay vermeyen bir sonraki müşteri için siz `false` yapın. Ayar
+[Liveness](../Liveness/Liveness.md) modülünün kaydını etkilemez.
+
+| | |
+|---|---|
+| Ne kaydedilir | Yalnız ön kamera görüntüsü. Oval, yönerge yazısı ve ses yok. Sistem kayıt izni istenmez |
+| Biçim | mp4 (H.264), 30 kare/sn, kısa kenar 480 px, yaklaşık 2 Mbit/sn (10 saniye yaklaşık 2,5 MB) |
+| Yükleme | Selfie'den sonra, `type: liveness`, dosya adı `selfie_with_liveness.mp4`. Selfie eşleşmese de yüklenir. Selfie sunucuya hiç ulaşmadıysa gönderilmez |
+| Yeniden deneme | Oval kontrolü baştan başlarsa kayıt da baştan başlar |
+| Dosya üretilemezse | Selfie videosuz yüklenir, sebep loga yazılır |
+
+Yükleme 1 saniye arayla en çok 3 kez denenir. Video sunucu sınırından (`request_max_body_size`)
+büyükse ya da geçen selfie'nin videosu yüklenemezse hata sayılır. Geçmeyen denemenin videosu
+yüklenemezse yalnız loga yazılır. Üçüncü hatada "Doğrulamanız Başarısız Oldu" uyarısı çıkar. "Devam" modülü başarısız sayar, akış sıradaki
+modülle sürer ve modül sonuçta `skippedModules`'ta görünür. Bu sınır sabittir.
+
+Kendi ekranınızda kareleri siz verirsiniz:
+
+```swift
+// ARKit: her takip karesinde
+if vm.isRecordingEnabled {
+    vm.recordVideoFrame(frame.capturedImage,
+                        at: CMTime(seconds: frame.timestamp, preferredTimescale: 600))
+}
+// Kamera (Vision yolu): video çıkışının aynalanmamış karesi
+vm.recordVideoFrame(pixelBuffer, at: CMSampleBufferGetPresentationTimeStamp(sampleBuffer))
+
+// Hata sınırı dolunca "Devam" buraya gelir
+vm.onModuleFailed = { coordinator.advanceToNextModule() }
+```
+
+- Kare biçimi `420YpCbCr8BiPlanar` olmalı ve zamanlar artmalı. Metot her thread'den çağrılabilir.
+- Uygulama arka plana giderken `noteWillResignActive()`, dönünce `noteDidBecomeActive()`, ekrandan
+  çıkarken `endSession()` çağırın.
+- Uyarının başlığı ve düğmesi `alertTitle` ile `alertActionTitle`'dadır.
+- `onModuleFailed` vermezseniz `onSkipRequested`, o da yoksa `onFlowFailed` çağrılır.
+
+> Örnek uygulamadaki `SelfieWithLivenessCustomView` kare vermez. O ekranla selfie videosuz yüklenir;
+> video istiyorsanız yukarıdaki çağrıları ekleyin.
 
 ## TrueDepth Modu
 

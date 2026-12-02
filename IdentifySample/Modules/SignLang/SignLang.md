@@ -182,6 +182,50 @@ final class SignLangHostViewModel: HostModuleViewModel {
 
 ---
 
+## Temsilci Yoksa (3.3.1)
+
+Müşteri işaret dili istediyse ve o an işaret dili bilen temsilci yoksa sunucu
+`signLanguageUnavailable` gönderir. SDK'nın bekleme ekranı tek düğmeli bir bildirim gösterir: "Şu an
+işaret dili bilen temsilcimiz bulunmamaktadır. Lütfen daha sonra tekrar deneyiniz." Bildirim yalnız
+sırada beklerken çıkar, temsilci ararsa kapanır. "Tamam" oturumu kapatır:
+
+| | |
+|---|---|
+| Sonuç | `cancelled / noSignLanguageAgent` |
+| Takip olayı | `videoCallModuleSkipped`, sebep `no_sign_language_agent` |
+| Socket | 4121 `noSignLanguageAgent` |
+| Kapanış ekranı | Yok, host'un kök ekranı |
+
+Kendi görüşme ekranınızda:
+
+```swift
+.idAlert(isPresented: Binding(
+    get: { vm.showNoSignLanguageAgent && vm.callState == .waiting },
+    set: { _ in }                                   // dışarı dokunmak kapatmaz
+), alert: IDAlertModel(
+    type: .info,
+    title: String(.callNoSignLanguageAgentTitle),
+    message: String(.callNoSignLanguageAgentDesc),
+    actions: [IDAlertAction(title: String(.coreOk), style: .primary) {
+        vm.confirmNoSignLanguageAgent(coordinator: coordinator)
+    }]
+))
+```
+
+`SDKCallScreenViewModel` kullanmıyorsanız `socketMessageListener`'ınıza `SDKSignLanguageListener`
+ekleyin. Onaydan sonra `exitForNoSignLanguageAgent()` çağırın ve ekranlarınızı kendiniz kapatın:
+
+```swift
+extension MyCallController: SDKSignLanguageListener {
+    func signLanguageUnavailable() { showMyNotice() }    // ana thread
+}
+
+IdentifyManager.shared.exitForNoSignLanguageAgent()      // müşteri bildirimi onaylayınca
+```
+
+> `SDKFlowEndReason` ya da `SDKSocketCloseCode` üzerinde `default` olmadan `switch` yazan kod 3.3.1
+> ile derlenmez. `@unknown default` ekleyin.
+
 ## Sesli Okuma (Read-Aloud)
 
 Bu ekran bir **overlay**'dir ve akış rotası olmadığından **otomatik sesli okuma uygulanmaz.**
@@ -198,5 +242,6 @@ Genel bilgi: [ReadAloud](../ReadAloud.md)
 
 - **Kapı hiç görünmüyor:** `signLangSupport: true` verilmiş mi? `signLangPreference` verildiyse
   kapı açılmaz. Kapıyı CallScreen açar (`checkSignLangIfNeeded()`); tek başına bir rota yoktur.
+- **Soru açıkken (3.3.1):** müşteri kuyruğa alınmaz, "Devam Et"ten sonra bağlanır.
 - **Kuyruk etkisi:** İşaret dili seçen kullanıcı normal görüşme kuyruğuna düşmez —
   doğru temsilci havuzuna yönlendirilir.

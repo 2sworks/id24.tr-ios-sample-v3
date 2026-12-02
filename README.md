@@ -37,7 +37,7 @@ Xcode → *File → Add Package Dependencies* →
 https://github.com/2sworks/id24.tr-ios-sdk-spm
 ```
 
-**Dependency Rule olarak mutlaka `Exact Version` seçin** ve sürümü elle yazın (ör. `3.3.0`).
+**Dependency Rule olarak mutlaka `Exact Version` seçin** ve sürümü elle yazın (ör. `3.3.1`).
 
 Sebebi: **2.x ve 3.x aynı depodan dağıtılır.** Bunlar iki ayrı sürüm ailesidir — 3.x, hazır
 SwiftUI ekranlarını (DefaultUI) SDK'nın içine taşıyan farklı bir entegrasyon modelidir ve
@@ -221,7 +221,7 @@ kullanma, **kendi tasarımınla değiştirme** ve ViewModel referansı — hepsi
 | Hazırlık          | İzinleri ve bağlantı hızını kontrol eder, kullanıcıyı akışa hazırlar | [Prepare](IdentifySample/Modules/Prepare/Prepare.md)                                  |
 | Kimlik (OCR)      | Kimlik kartının ön/arka yüzünü çeker, cihaz üzerinde okur            | [IdCard](IdentifySample/Modules/IdCard/IdCard.md)                                     |
 | Kimlik (OVD)      | Hologram/optik doğrulama ile sahte kimlik tespiti                    | [IdCardOVD](IdentifySample/Modules/IdCardOVD/IdCardOVD.md)                            |
-| NFC               | Kimlik/pasaport çipini okur (ICAO: BAC/CA)                           | [NFC](IdentifySample/Modules/NFC/NFC.md)                                              |
+| NFC               | Kimlik/pasaport çipini okur (ICAO: PACE/BAC/CA)                      | [NFC](IdentifySample/Modules/NFC/NFC.md)                                              |
 | Selfie            | Selfie çeker, cihaz üzerinde yüz tespiti yapar                       | [Selfie](IdentifySample/Modules/Selfie/Selfie.md)                                     |
 | Selfie + Canlılık | Selfie ile canlılık testini birleştirir                              | [SelfieWithLiveness](IdentifySample/Modules/SelfieWithLiveness/SelfieWithLiveness.md) |
 | Canlılık          | Sola dön / göz kırp / gülümse adımlarıyla canlılık testi             | [Liveness](IdentifySample/Modules/Liveness/Liveness.md)                               |
@@ -261,6 +261,8 @@ Modüllerin altında yatan sistemleri anlamak için:
 | [Thread Modeli ve Swift 6](docs/guides/concurrency.md) | Hangi bildirim hangi thread'de gelir, Swift 6 geçiş planı |
 | [Modül Gereksinimleri](docs/guides/module-requirements.md) | Her modülün Info.plist anahtarları, ek ayarları ve kütüphaneleri |
 | [Oturum Çıkışları](docs/guides/session-exit.md) | SDK nasıl kapandı (`onFinished` / `SDKFlowOutcome`), tüm çıkış yolları, kapanış sonrası yönlendirme |
+| [Randevulu Görüşme](docs/guides/appointment.md) | Randevu akışını açma, host'un okuduğu bilgiler, kendi görüşme ekranında randevu |
+| [Ekran Koruması](docs/guides/screen-protection.md) | Ekran görüntüsü ve ekran kaydında SDK ekranlarını gizleme |
 | [Tema](docs/guides/theming.md) | `SDKTheme` — renk/font/ikon/metrik/bileşen override, rol renkleri, JSON ile tema |
 | [3.1.0 Değişiklikleri](docs/guides/migration-3.1.0.md) | Tema paketiyle gelen yenilikler, değişenler ve geçiş adımları |
 | [iPad Desteği](docs/guides/ipad-support.md) | Cihaz yetenekleri (NFC / TrueDepth), modül ikamesi, yönelim ve tablet yerleşimi |

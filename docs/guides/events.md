@@ -93,6 +93,7 @@ Soket ve TURN kapanmaları ile uygulamanın ön plana ya da arka plana geçmesi 
 | `session.started` | `session` | `setupSDK` çağrıldığında, oda yanıtı beklenmeden | yok |
 | `call.connected` | `call` | Çağrı çalmaya başladığında. Kullanıcı yanıtlamasa da gelir | yok |
 | `call.ended` | `call` | Sunucudan `endCall` ya da `terminateCall` geldiğinde | `terminateCall`'da `message` sebebi taşır, `metadata`: `reason`, `statusSummary` |
+| `appointment.changed` | `call` | Randevu alındı, saati değişti ya da kalktı (3.3.1). İlk okumada var olan randevu için de gelir. `status` `info` | randevu varsa `metadata`: `appointmentId`, `startsAt`, `endsAt` |
 | `call.liveness.faceFound` | `call` | Görüşme canlılığı yüzü gördüğünde | yok |
 | `call.liveness.faceLost` | `call` | Yüz birkaç kare üst üste görünmeyince | yok |
 | `call.liveness.verified` | `call` | Gereken hareketler yapıldı ve yüz yeterli süre göründü. `status` `completed` | `actions` |
@@ -117,7 +118,7 @@ bütün çıkış yolları ve yönlendirme için [Oturum Çıkışları](session
 | Metadata | Anlamı |
 |---|---|
 | `result` | `approved` · `rejected` · `neutral` · `notCompleted` · `cancelled` · `error` |
-| `endReason` | `agentDecision` · `allModulesCompleted` · `userEndedCall` · `moduleFailed` · `userExited` · `hostQuit` · `hostExit` · `hostForceQuit` · `appTerminated` · `roomOccupied` · `connectionLost` · `setupFailed` |
+| `endReason` | `agentDecision` · `allModulesCompleted` · `userEndedCall` · `moduleFailed` · `userExited` · `noSignLanguageAgent` (3.3.1) · `hostQuit` · `hostExit` · `hostForceQuit` · `appTerminated` · `roomOccupied` · `connectionLost` · `setupFailed` |
 | `reason` | Panelin gönderdiği `terminateReason`; yoksa `endReason` (3.0.0 uyumu için) |
 | `terminateReason`, `statusSummary`, `statusId` | Oturumu panel kapattıysa panelin gönderdiği değerler |
 | `lastScreen`, `lastModule`, `stepIndex`, `totalSteps` | Oturumun bittiği yer |

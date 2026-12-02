@@ -70,6 +70,10 @@ ilgilendiğiniz aksiyonları dinlersiniz.
 | `connectionErr` | Bağlantı koptu (aşağıya bakın) |
 | `wrongSocketActionErr(String)` | Tanınmayan soket mesajı |
 
+`signLanguageUnavailable` (işaret dili bilen temsilci yok, 3.3.1) bu enum'da değildir.
+`socketMessageListener`'ınız `SDKSignLanguageListener`'a da uyuyorsa ayrıca bildirilir:
+[SignLang](../../IdentifySample/Modules/SignLang/SignLang.md#temsilci-yoksa-331).
+
 ### Dinleme
 
 ```swift
@@ -105,7 +109,7 @@ bildirir:
 `stepChanged` gövdesindeki `steps.sign_language` alanı işaret dili tercihini taşır.
 `signLangSupport: true` iken bekleme ekranındaki `stepChanged`, kullanıcı işaret dili sorusunu
 geçene kadar gönderilmez. Tercihi `signLangPreference` ile siz verdiyseniz soru açılmaz,
-`stepChanged` beklemeden gider. Ayrıntı: [SignLang](../../IdentifySample/Modules/SignLang/SignLang.md#sunucuya-giden-veri).
+`stepChanged` beklemeden gider. 3.3.1'den itibaren müşteri soru açıkken kuyruğa da alınmaz. Ayrıntı: [SignLang](../../IdentifySample/Modules/SignLang/SignLang.md#sunucuya-giden-veri).
 
 Custom ekranların SDK VM metotlarını kullanması bu yüzden şart. Kendi geçişlerinizi yaparsanız bu
 sinyaller gitmez ve agent panelinde akış takılmış gibi görünür.
@@ -347,12 +351,13 @@ Bu kapanışları SDK kendisi yapar ve kod close frame ile sunucuya da gider.
 > kopmada `.connectionErr` gönderiliyor ve arkada açık kalan WebSocket/WebRTC bağlantıları elle
 > kapatılıyor.
 
-### 4120 · Oda reddi
-Bu kapanışı SDK kendisi yapar ve kod close frame ile sunucuya da gider.
+### 4120–4121 · Oda reddi ve temsilci yok
+Bu kapanışları SDK kendisi yapar ve kod close frame ile sunucuya da gider.
 
 | Kod | Case | Ne zaman |
 |---|---|---|
 | 4120 | `roomOccupied` | Sunucu odaya kaydı yeniden denemelerden sonra da reddetti (`subRejected`, ör. odada başka bir oturum açık). Oturum biter, `onFinished` `result = .error`, `reason = .roomOccupied` ile gelir |
+| 4121 | `noSignLanguageAgent` | İşaret dili bilen temsilci yok ve müşteri bildirimi onayladı (3.3.1). `onFinished` `cancelled / noSignLanguageAgent` ile gelir |
 
 ### 4130–4133 · Ağ kaynaklı — hepsi LostConnection overlay'ini tetikler
 

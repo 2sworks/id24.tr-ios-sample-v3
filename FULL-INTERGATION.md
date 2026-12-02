@@ -558,7 +558,7 @@ Ana gruplar:
 | Video kayıt + sesli doğrulama | `recordVideo`, `readingTestTitle/Desc`, `sentenceToReadLabel`, `voiceVerifying`, `youSaidLabel`, `speechNoMatchTitle`, `similarityLabel` |
 | Konuşma tanıma (KYC modülü) | `speechInfoTitle/Text`, `spokenWordLabel`, `soundRecogOk/Fail`, `speechNotRecognized` |
 | İmza | `signatureTitle`, `signatureInfo(Title/Desc)`, `coreDelSig`, `signatureUploadFailed` |
-| Adres | `addressVerifyTitle/Desc`, `choosePhoto`, `chooseFile`, `uploadFile`, `pdfMaxSizeFmt`, `docAddressDesc`, `addressFileFormats` (biçim satırı; metin 15 MB yazar, gerçek sınır yalnız PDF için ve 5 MB) |
+| Adres | `addressVerifyTitle/Desc`, `choosePhoto`, `chooseFile`, `uploadFile`, `pdfMaxSizeFmt`, `docAddressDesc`, `addressFileFormats` (biçim satırı; PDF sınırını yazar: en fazla 5 MB) |
 | Görüşme (Call) | `callTitle/Description`, `callConnectingInfo`, `callEndCall`, `callQueuePositionFmt`, `callEstimatedWaitFmt`, `missedCallTitle` |
 | ThankYou | `thankU`, `thankYouMissedTitle`, `thankYouFailedTitle`, `thankYouCompletedDesc`, `resultWillBeNotified` |
 | Bağlantı | `coreNoInternet(Desc)`, `coreReConnect`, `coreReconnecting`, `connectionLostTitle/Desc`, `checkMyConn`, `connectionGood` |
@@ -925,6 +925,18 @@ public API ile yazılmış birebir kopyasıdır (bölüm 7-A).
 > profiller, alan OCR'ı, TCKN/MRZ doğrulama: [IdentityScanner Rehberi](docs/guides/identity-scanner.md).
 > Tarayıcı HUD metinleri de lokalizasyon sisteminden geçer (`scanner*` key'leri, bölüm 4).
 
+### 3.3.1 ile gelen ayarlar
+
+| Ayar | Varsayılan | Ne yapar |
+|---|---|---|
+| `IdentifyManager.shared.screenCaptureProtectionEnabled` | `false` | SDK ekranları ekran görüntüsünde ve kaydında boş görünür: [Ekran Koruması](docs/guides/screen-protection.md) |
+| `IdentifyManager.shared.selfieWithLivenessVideoEnabled` | `false` | Selfie + canlılık adımında video kaydına izin: [Video Kaydı](IdentifySample/Modules/SelfieWithLiveness/SelfieWithLiveness.md#video-kaydı-331) |
+| `SDKViewRegistry.supportsAppointmentFlow` | `nil` | Randevulu görüşme: [Randevulu Görüşme](docs/guides/appointment.md) |
+| `ScannerAutomation.default.manualCapturePolicy` | yönerge | "Manuel Çek" reddi: [IdentityScanner](docs/guides/identity-scanner.md#manuel-çek-reddi--manualcapturepolicy) |
+
+İşaret dili bilen temsilci yoksa çıkan bildirim ayarsız gelir:
+[SignLang](IdentifySample/Modules/SignLang/SignLang.md#temsilci-yoksa-331).
+
 ### Görüşmede arka kamera odağı (3.3.0)
 
 Görüşmede arka kamera belgeye odaklanır, önizlemeye dokununca o noktaya odaklanıp kare
@@ -1208,6 +1220,7 @@ kullanır, dolayısıyla ekranda görünenle bildirilen sonuç ayrışmaz.
 | `userEndedCall` | notCompleted | Kullanıcı görüşmeyi kapattı (`terminateCall` gelmedi) |
 | `moduleFailed` | notCompleted | Deneme hakkı bitti, atlama kapalı |
 | `userExited` / `hostQuit` / `hostExit` / `hostForceQuit` / `appTerminated` | cancelled | Bilinçli çıkış |
+| `noSignLanguageAgent` | cancelled | İşaret dili bilen temsilci yok, kullanıcı bildirimi onayladı (3.3.1) |
 | `roomOccupied` / `connectionLost` / `setupFailed` | error | Oturum kurulamadı ya da sürdürülemedi |
 
 Karar içermeyen sonlandırmalar (statü yok, "Durum Seçilmedi", bağlantı sorunları) sonuç
@@ -1739,7 +1752,7 @@ cfg.automation.manualCaptureFallback = false             // yalnız bu tarayıc�
 
 | Anahtar | Değiştirince |
 |---|---|
-| `autoTorch` | `true`: karanlıkta (ya da kamera elle kapatılınca) fener kendiliğinden açılır |
+| `autoTorch` | `true`: karanlıkta (ya da kamera elle kapatılınca) fener taramada bir kez kendiliğinden açılır, kart kadraja girince söner (3.3.1) |
 | `ultraWideLensSwitch` | Kart çok yakınken ultra-geniş lense geçilmez |
 | `wideLensRecovery` | Ultra-geniş lensten geniş lense kendiliğinden dönülmez |
 | `manualCaptureFallback` | Elle çek düğmesi hiç çıkmaz; otomatik çekim süresiz dener |
@@ -1802,7 +1815,8 @@ profile bakmaz: ad, soyad, belge numarası, doğum ve son geçerlilik tarihi ala
 | `.cameraPermissionDenied` | Kamera izni reddedilmiş |
 | `.cameraUnavailable` | Cihazda kamera yok (simülatör) |
 | `.profileNotFound(String)` | `DocumentScanner.scan(profileID:)`'ye kayıtlı olmayan bir id verildi |
-| `.cancelled`, `.recognitionFailed(String)`, `.timeout` | Tanımlı, ama 3.3.0'da tarayıcı bunları üretmez |
+| `.manualCaptureRejected(ManualCaptureRejection)` | "Manuel Çek" karesi kontrolden geçmedi ve `.captureAndFail` seçili (3.3.1): [IdentityScanner](docs/guides/identity-scanner.md#manuel-çek-reddi--manualcapturepolicy) |
+| `.cancelled`, `.recognitionFailed(String)`, `.timeout` | Tanımlı, ama tarayıcı bunları üretmez |
 
 `.failure` kamera kurulumundaki sistem hatasını da (`AVCaptureDeviceInput`) olduğu gibi
 taşıyabilir; `ScanningError` dışındaki hatalar için de bir dal bırakın. Tarayıcıda iptal düğmesi
