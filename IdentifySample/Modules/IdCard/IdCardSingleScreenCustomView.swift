@@ -186,6 +186,7 @@ struct IdCardSingleScreenCustomView: View {
         case .cardNotFound, .wrongDocument: return SDKKeyword.scannerNotDetectedId.localized
         case .cardTilted:                   return SDKKeyword.scannerTiltedId.localized
         case .blurry, .looseCrop:           return SDKKeyword.scannerUnreadableId.localized
+        @unknown default:                   return SDKKeyword.scannerUnreadableId.localized
         }
     }
 

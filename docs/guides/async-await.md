@@ -25,6 +25,8 @@ ekrandan başlayarak geçebilirsiniz.
 ## Oturum: kurulum ve sonuç
 
 ```swift
+import Combine
+
 @MainActor
 final class LoginViewModel: ObservableObject {
     private var setupTask: Task<Void, Never>?
@@ -108,6 +110,8 @@ birden çok ekran aynı anda dinleyebilir. Olaylar ana thread'de gelir, akışta
 tamponda tutulur.
 
 ```swift
+import Combine
+
 @MainActor
 final class SDKEventRecorder: ObservableObject {
     @Published private(set) var events: [SDKEvent] = []

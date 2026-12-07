@@ -67,12 +67,27 @@ export interface SetupOptions {
   supportU18?: boolean;
   /** .cer dosyaları uygulama paketinde olmalı. */
   useSslPinning?: boolean;
+  /** Sunucudan şifreli gelen MRZ alanlarını (NFC için) çözen anahtar. */
+  AESKey?: string;
+  // Verilmezse SDK varsayılanı geçerlidir.
+  bigCustomerCam?: boolean;
+  needCertForNfc?: boolean;
+  enableAutoRotateOCR?: boolean;
+  ttsEnabled?: boolean;
 }
 
 // MARK: - Public API
 
 export const IdentifySdk = {
-  /** SDK'yı başlatır. Çözülürse { result } döner. */
+  /**
+   * Oturumu kurar. Başarılıysa SDK ekranlarını tam ekran açar, akışı başlatır ve
+   * { result: true } ile çözülür. Nihai sonuç 'session.finished' olayıyla gelir; SDK ekranı
+   * akış köke dönünce kendiliğinden kapanır.
+   * Hata kodları: E_ARGS (eksik parametre), E_SETUP (kurulum/bağlantı; 120 sn içinde yanıt
+   * gelmezse de), E_BUSY (kurulum sürüyor, SDK ekranı açık ya da önceki oturum kapatılıyor;
+   * ör. çift dokunma, biraz sonra tekrar deneyin), E_PRESENT (SDK ekranını sunacak view
+   * controller yok; açılan oturum kapatılır, 'session.finished' da gelir).
+   */
   setupSDK(options: SetupOptions): Promise<{ result: boolean }> {
     return IdentifySdkModule.setupSDK(options);
   },
@@ -211,6 +226,7 @@ export interface SDKThemeConfig {
 // Bilinen olay adları (switch'lerde tip yardımı için).
 export const SDKEventName = {
   sessionStarted: 'session.started',
+  sessionFinished: 'session.finished',
   sessionCompleted: 'session.completed',
   sessionFailed: 'session.failed',
   sessionAbandoned: 'session.abandoned',

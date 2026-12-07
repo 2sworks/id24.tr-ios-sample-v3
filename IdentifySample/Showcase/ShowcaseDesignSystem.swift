@@ -145,6 +145,7 @@ struct NavBarShowcaseView: View {
         case .centered:  return "Başlık ve marka işareti ortada"
         case .minimal:   return "Marka işareti yok, ince çubuk (48pt)"
         case .prominent: return "İki satır: üstte kontroller, altta büyük başlık"
+        @unknown default: return "Bu tasarım için açıklama yok"
         }
     }
 

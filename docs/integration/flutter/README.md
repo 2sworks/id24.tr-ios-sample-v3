@@ -4,7 +4,7 @@ Bu rehber, iOS KYC SDK'sı `IdentifySDK` için bir Flutter plugin köprüsünün
 SDK'nın olay akışının (SDKEvent) Dart tarafında bir `Stream` olarak nasıl dinleneceğini anlatır.
 Köprünün iskelet dosyaları bu klasörde.
 
-> SDK yalnızca iOS'ta çalışır. Android için ayrı bir SDK gerekir ve bu pakette yoktur.
+> SDK yalnızca iOS'ta çalışır; bu paket yalnız iOS tarafını içerir.
 > Plugin çağrılarını `Platform.isIOS` kontrolünün içine alın.
 
 ---
@@ -33,11 +33,18 @@ Xcode'un varsayılan *Up to Next Major* kuralı en son etiketten başladığı i
 NFC için `*.entitlements` dosyasına ayrıca `com.apple.developer.nfc.readersession.formats` → `TAG` ekleyin.
 
 ### Köprü dosyaları
+Köprü dosyaları en az IdentifySDK `3.1.0` ister: `onFinished`, `roomOccupiedMessage` ve tema
+köprüsünün kullandığı `SDKTheme.shared.apply` / `resetAppearance` `3.0.0`'da yok.
+
 | Dosya | Konum | Görev |
 |---|---|---|
-| `IdentifySdkPlugin.swift` | plugin olarak: `ios/Classes/`; doğrudan uygulamada: `ios/Runner/` | MethodChannel (`setupSDK`, `setTheme`, `resetTheme`, `reportAbandoned`) + EventChannel (olaylar) |
+| `IdentifySdkPlugin.swift` | doğrudan uygulamada: `ios/Runner/`; ayrı plugin paketinde: `ios/Classes/` (aşağıdaki nota bakın) | MethodChannel (`setupSDK`, `setTheme`, `resetTheme`, `reportAbandoned`) + EventChannel (olaylar) |
 | `identify_sdk.dart`       | `lib/identify_sdk.dart` | Dart sarmalayıcı + `SDKEvent` modeli + `Stream` |
 | `../theme.example.json`   | `assets/identify_theme.json` (+ `pubspec.yaml` → `assets:`) | İsteğe bağlı başlangıç teması; `setTheme` ile gönderilir |
+
+> SDK'yı yukarıdaki gibi `Runner`'a SPM ile eklediyseniz köprüyü `ios/Runner/` altına koyun. Ayrı bir
+> plugin paketi (`ios/Classes/`) yalnız `Runner`'a eklenen SDK'yı göremez; o yolda SDK paketi plugin'in
+> kendi bağımlılığı olarak eklenmelidir.
 
 Plugin'i `Runner` içine koyduysanız `AppDelegate`'te kaydedin:
 `IdentifySdkPlugin.register(with: registrar(forPlugin: "IdentifySdkPlugin")!)`.
@@ -48,7 +55,7 @@ Plugin'in Dart'a açtığı metotlar:
 |---|---|---|
 | `sdk.setTheme(map)` → `unknownKeys` | `SDKTheme.shared.apply(dict)` | `setupSDK`'dan önce. Hot reload yeterli, derleme gerekmez |
 | `sdk.resetTheme()` | `SDKTheme.shared.resetAppearance()` | Renk, yazı tipi, ölçü ve bileşen ayarlarını varsayılana döndürür. `icons` ile verilen görseller kalır |
-| `sdk.setupSDK(...)` | `IdentifyManager.shared.setupSDK(...)`. Akışı sunmaz, sunumu native tarafta yaparsınız | Oturumu açar |
+| `sdk.setupSDK(...)` | `coordinator.prepareForSetup()` → `IdentifyManager.shared.setupSDK(...)` → başarıda SDK ekranını (`SDKFlowHostView`) tam ekran sunar ve `coordinator.start()` | Akışı başlatır. Akış köke dönünce ekranı kapatır; sonuç `session.finished` olayıyla gelir |
 | `sdk.events` (`Stream<SDKEvent>`) | `SDKEventListener` → `EventChannel` | Önce `listen`, sonra `setupSDK` |
 | `sdk.reportAbandoned(reason)` | `IdentifyManager.shared.reportSessionAbandoned(reason:)` | Kullanıcı akışı Dart tarafında terk ettiğinde. Yalnız olay yayar, oturumu kapatmaz |
 
@@ -64,7 +71,8 @@ gerekmez. İki istisna var:
 
 `IdentifySample/Modules/Login/LoginViewModel.swift` ile `App/RootView.swift`'i kopyalamanız
 gerekmez ama okuyun: `prepareForSetup()` → `setupSDK` → `start()` sırası ve akışın
-`SDKFlowHostView` ile gösterilmesi orada çalışan haliyle duruyor.
+`SDKFlowHostView` ile gösterilmesi orada çalışan haliyle duruyor. `IdentifySdkPlugin.swift` aynı
+sırayı izler; SDK ekranını Flutter ekranının üstüne tam ekran sunar ve akış bitince kapatır.
 
 Dart'tan yapılamayan üç şeyi `IdentifySdkPlugin.swift` içinde yaparsınız:
 
@@ -80,6 +88,7 @@ Dart'tan yapılamayan üç şeyi `IdentifySdkPlugin.swift` içinde yaparsınız:
 
 ```dart
 import 'package:identify_sdk/identify_sdk.dart';
+// Dosyayı uygulamanın lib/'ine koyduysanız: import 'package:<uygulama_adı>/identify_sdk.dart';
 
 final sdk = IdentifySdk();
 
@@ -99,7 +108,7 @@ final sub = sdk.events.listen((SDKEvent event) {
   }
 });
 
-// 2) SDK'yı başlat
+// 2) Oturumu kur: başarıda SDK ekranı Flutter'ın üstünde açılır ve akış başlar
 final result = await sdk.setupSDK(SetupOptions(
   identId: 'XXXX-XXXX',
   baseApiUrl: 'https://api.example.com/',
@@ -110,9 +119,24 @@ final result = await sdk.setupSDK(SetupOptions(
   showThankYouPage: true,        // verilmezse köprü false gönderir. false: sonuç ekranı yok, SDK kapanır — sonucu 'session.finished' ile alın
 ));
 
-// 3) Temizlik
-await sub.cancel();
+// 3) Temizlik — hemen değil: 'session.finished' geldikten sonra ya da sayfa kapanırken (dispose)
+// await sub.cancel();
 ```
+
+`setupSDK`, SDK ekranı açılıp akış başlayınca `true` döner; nihai sonucu beklemez. Sonuç
+`session.finished` olayıyla gelir. Akış köke dönünce (sonuç ekranında "Tamam", ilk ekranda geri,
+`showThankYouPage: false` ile kapanış) köprü SDK ekranını kendisi kapatır. `session.finished`
+işleyicisinde `setupSDK`'yı yeniden çağırmayın; yeni oturumu SDK ekranı kapandıktan sonra,
+kullanıcı bir şey yaptığında başlatın ([Oturum Çıkışları §10](../../guides/session-exit.md#10-kurallar-ve-tuzaklar)).
+
+`SetupOptions` ayrıca `useSslPinning`, `aesKey` (native `AESKey`; sunucudan şifreli gelen MRZ
+alanları için), `bigCustomerCam`, `needCertForNfc`, `enableAutoRotateOCR` ve `ttsEnabled` alır;
+verilmeyenlerde SDK varsayılanı geçerlidir. Anlamları:
+[Sunucu & API Rehberi](../../guides/server-api.md#setupsdk--tam-parametre-referansı). `kpsData`,
+`logLevel`, `idCardLang` ve `identCardType` köprüden geçmez; gerekirse `IdentifySdkPlugin.swift`
+içinde ekleyin. SDK `3.2.0` ve üzerinde `signLangPreference` de verilebilir (host'un kendi
+ekranında aldığı işaret dili tercihi; verilirse SDK'nın işaret dili ekranı açılmaz): bunun için
+`IdentifySdkPlugin.swift`'teki yorum satırını açın ve alanı `SetupOptions`'a ekleyin.
 
 ### Hata kontrolü — `E_SETUP` tuzağı
 
@@ -126,6 +150,12 @@ if let message = error?.errorMessages, !message.isEmpty {
 }
 guard socket?.isConnected == true, roomResponse.result == true else { ... }
 ```
+
+Köprü, kurulum sürerken ya da SDK ekranı açıkken gelen ikinci `setupSDK`'yı (ör. düğmeye çift
+dokunma) `E_BUSY` ile reddeder ve geri çağrının yalnız ilkini işler. Bu koruma şart; korumasız
+köprüde SDK ekranları üst üste açılabilir.
+Geri çağrı 120 sn içinde gelmezse `E_SETUP` döner. Kendi köprünüzü yazarsanız bu korumayı da
+taşıyın; düğmeyi `setupSDK` dönene kadar kapatmanız da iyi olur.
 
 ---
 

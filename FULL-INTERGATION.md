@@ -982,8 +982,8 @@ Slotlar: `onBack`, `onMenu`, `onHelp` closure'ları, `trailing: AnyView?`.
 // Bool ile:
 .idAlert(isPresented: $showAlert, alert: IDAlertModel(type: .info, title: "...", message: "...",
                                                       actions: [IDAlertAction(title: "Tamam")]))
-// errorMessage binding'ini otomatik hata alert'ine bağla:
-.idErrorAlert($vm.errorMessage)
+// errorMessage binding'ini otomatik hata alert'ine bağla; kapanınca bekleyen işi çalıştır:
+.idErrorAlert($vm.errorMessage, onDismiss: { vm.consumePendingAlertAction() })
 ```
 
 Tipler: `.normal` · `.error` · `.info` · `.success` (ikon + vurgu rengi otomatik).
@@ -1150,6 +1150,7 @@ IdentifyManager.shared.setupSDK(
         case .notCompleted: break   // modül başarısız / kullanıcı görüşmeyi bitirdi
         case .cancelled:    break   // kullanıcı ya da host çıktı, uygulama kapatıldı
         case .error:        break   // setup hatası, oda dolu, bağlantı kaybı
+        @unknown default:   break   // ileride eklenebilecek yeni sonuçlar
         }
         outcome.reason            // SDKFlowEndReason — ayrıntılı sebep
         outcome.lastModule        // oturumun bittiği modül
@@ -1540,6 +1541,7 @@ IdentifyManager.shared.setupSDK(
         case .rejected, .neutral, .notCompleted: router.show(.kycFailure(outcome.reason))
         case .cancelled: router.show(.kycAbandoned)
         case .error: router.show(.kycError(outcome.errorMessage))
+        @unknown default: break
         }
     }
 ) { socket, room, error in ... }
@@ -1923,6 +1925,7 @@ enum KycScenario {
     }
 }
 
+@MainActor
 final class KycContext {
     static let shared = KycContext()
     private init() {}
@@ -2063,11 +2066,20 @@ func startKycFlow(scenario: KycScenario, identId: String) {
         coordinator.insert(["addressInfo"], before: .addressConfirm)
     }
 
+    // Kap, registry'deki ekranları çizer; setupSDK'dan önce açın (README §3).
+    // Kapatma: docs/guides/session-exit.md bölüm 9.
+    let flow = SDKFlowHostView(coordinator: coordinator, registry: registry) { EmptyView() }
+    appRouter.presentKyc(flow)
+
     coordinator.prepareForSetup()
-    IdentifyManager.shared.setupSDK(identId: identId, ...) { _, resp, err in
-        Task { @MainActor in
-            if err == nil, resp.result == true { coordinator.start() }
+    IdentifyManager.shared.setupSDK(identId: identId, ...) { socket, room, error in
+        // Callback ana thread'de gelir. Başarıda da `error` dolu gelir, mesajı boştur.
+        if let message = error?.errorMessages, !message.isEmpty {
+            appRouter.dismissKyc()                       // kurulum olmadı: kabı kapatıp mesajı gösterin
+            return
         }
+        if socket?.isConnected == true, room.result == true { coordinator.start() }
+        else { appRouter.dismissKyc() }                  // bağlantı ya da oda yok: kabı kapatın
     }
 }
 ```

@@ -315,6 +315,8 @@ Yönlendirme `onFinished`'ta başlar ve kapanış animasyonuyla aynı anda çal�
 kaldırırken siz kök ekranınızın state'ini değiştirirsiniz.
 
 ```swift
+import Combine
+
 @MainActor
 final class KycRouter: ObservableObject {
     static let shared = KycRouter()
@@ -340,6 +342,8 @@ final class KycRouter: ObservableObject {
             destination = .error(outcome.errorMessage)
         case .cancelled:
             destination = nil                                // kullanıcı vazgeçti, kök ekranda kalır
+        @unknown default:
+            break
         }
     }
 }
@@ -711,6 +715,8 @@ onFinished: { outcome in
         router.popToHome()
     case .error:
         router.show(.error(outcome.errorMessage))
+    @unknown default:
+        break
     }
 }
 ```
@@ -903,6 +909,8 @@ Yığın boşken `SDKFlowHostView` sizin kök view'ınızı (ör. giriş ekranı
 Yönlendirme o view'ın state'idir:
 
 ```swift
+import Combine
+
 @MainActor
 final class KycLauncherViewModel: ObservableObject {
     @Published var destination: KycDestination?          // kök view bunu gözler
@@ -986,6 +994,8 @@ final class KycCoordinator: IdentifyFlowResultListener {
             presenter?.navigationController?.pushViewController(ReviewViewController(outcome: outcome), animated: true)
         case .cancelled, .error:
             break                                                  // kullanıcı bulunduğu ekranda kalır
+        @unknown default:
+            break
         }
     }
 }

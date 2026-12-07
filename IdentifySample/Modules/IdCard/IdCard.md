@@ -132,8 +132,7 @@ struct MyIdCardScanView: View {
     @State private var torchOn = false
 
     var body: some View {
-        MyIdCardIntro(side: vm.currentSide, isLoading: vm.isLoading,
-                      error: vm.errorMessage) { scanning = true }      // "Tara" düğmesi
+        MyIdCardIntro(side: vm.currentSide, isLoading: vm.isLoading) { scanning = true }   // "Tara" düğmesi
             .documentScanner(
                 isPresented: $scanning,
                 profile: vm.currentSide == .front ? .turkishIDFront : .turkishIDBack,
@@ -149,7 +148,11 @@ struct MyIdCardScanView: View {
                     : vm.scanBack(image: doc.croppedImage)    // ✅
             }
             .onChange(of: vm.canContinue) { if $0 { coordinator.advanceToNextModule() } }
-            .onAppear { vm.onSkipRequested = { coordinator.skipCurrentModule() } }
+            .onAppear {
+                vm.onSkipRequested = { coordinator.skipCurrentModule() }
+                vm.onFlowFailed = { coordinator.finishFlowAsFailed() }
+            }
+            .idErrorAlert($vm.errorMessage, onDismiss: { vm.consumePendingAlertAction() })   // ✅ zorunlu
     }
 }
 ```
@@ -177,7 +180,7 @@ MyCameraView { captured in
 
 Bu yolda kalite kontrolü sizdedir: çekimden önce görüntünün net, parlamasız ve belgeye
 kırpılmış olduğundan emin olun. `vm.errorMessage` OCR başarısızlığını, `vm.isLoading`
-yüklemeyi bildirir.
+yüklemeyi bildirir. Hatayı A'daki `.idErrorAlert` satırıyla gösterip kapatın.
 
 ### Örnek Senaryo: Akışı 4 Ekranla Sarmak
 
@@ -245,6 +248,7 @@ public enum IdCardSide: String, Identifiable, Hashable, Sendable { case front, b
 | Üye | Ne zaman |
 |---|---|
 | `onSkipRequested: (() -> Void)?` | Deneme hakkı tükenip atlamaya izin varsa |
+| `onFlowFailed: (() -> Void)?` | Deneme hakkı tükendi, atlama kapalı → `coordinator.finishFlowAsFailed()` |
 
 ## Sinyal Zinciri — Perde Arkası
 

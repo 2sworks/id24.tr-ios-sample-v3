@@ -200,6 +200,7 @@ struct EventJourneyView: View {
         case .network:    return "network"
         case .error:      return "exclamationmark.triangle"
         case .navigation: return "arrow.left.arrow.right"
+        @unknown default: return "circle"
         }
     }
 
@@ -211,6 +212,7 @@ struct EventJourneyView: View {
         case .abandoned:           return .orange
         case .notFound:            return .orange
         case .presented, .info:    return IDColor.primary
+        @unknown default:          return IDColor.inkMid
         }
     }
 
