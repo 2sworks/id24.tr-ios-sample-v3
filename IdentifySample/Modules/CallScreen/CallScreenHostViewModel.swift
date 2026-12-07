@@ -25,6 +25,7 @@ final class CallScreenHostViewModel: HostModuleViewModel {
         case .smsVerification: return "SMS doğrulama"
         case .nfcReading:      return "NFC okuma"
         case .ended:           return "bitti"
+        @unknown default:      return "bilinmiyor"
         }
     }
     var queuePosition: String { sdk.queuePosition }

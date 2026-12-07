@@ -60,12 +60,16 @@ struct MyNfcView: View {
         }
         .sheet(isPresented: $vm.showEditScreen) {                   // OCR bilgisi eksikse ya da okuma hata sınırında açılır
             MyMrzForm(serial: $vm.serialNo, birth: $vm.birthDate, valid: $vm.validDate,
+                      error: $vm.errorMessage,                      // ✅ form hatayı kendi .idErrorAlert'iyle gösterir
                       onSave: vm.saveManualDates)
         }
         .onAppear {
             vm.onCompleted     = { coordinator.advanceToNextModule() }
             vm.onSkipRequested = { coordinator.skipCurrentModule() }
+            vm.onFlowFailed    = { coordinator.finishFlowAsFailed() }
+            vm.onRetryFromPreviousStep = { if coordinator.path.count > 1 { coordinator.popBack() } }   // ilk adımsa ekranda kalınır
         }
+        .idErrorAlert($vm.errorMessage, onDismiss: { vm.consumePendingAlertAction() })   // ✅ zorunlu
     }
 }
 ```

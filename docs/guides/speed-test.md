@@ -316,6 +316,8 @@ Sonucu kendi tarafınızda loglamak isterseniz hazırlık ekranını değiştirm
 izleyebilirsiniz:
 
 ```swift
+import Combine
+
 registry.override(.prepare) {
     PrepareObservingView()
 }

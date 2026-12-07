@@ -120,7 +120,7 @@ final class LoginViewModel: ObservableObject {
 
     let availableModules: [SdkModules] = [
         .prepare, .idCard, .idcard_w_ovd, .nfc, .livenessDetection,
-        .speech, .addressConf, .signature, .videoRecord, .selfie, .waitScreen
+        .speech, .addressConf, .signature, .videoRecord, .selfie, .selfieWithLiveness, .waitScreen
     ]
 
     func updateModules(_ modules: [SdkModules]) {

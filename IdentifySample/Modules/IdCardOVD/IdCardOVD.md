@@ -143,6 +143,7 @@ struct MyOVDView: View {
         .onAppear {
             vm.onCompleted       = { coordinator.advanceToNextModule() }      // ✅
             vm.onSkipRequested   = { coordinator.skipCurrentModule() }
+            vm.onFlowFailed      = { coordinator.finishFlowAsFailed() }
             vm.onRequestCapture  = { camera.capturePhoto() }                  // ✅ zorunlu
             vm.onSetTorch        = { camera.setTorch($0) }                    // ✅ zorunlu (hologram)
             let motion = vm.motionFeed
@@ -152,6 +153,7 @@ struct MyOVDView: View {
             camera.start(); vm.startMotion()
         }
         .onDisappear { vm.stopMotion(); camera.stop() }
+        .idErrorAlert($vm.errorMessage, onDismiss: { vm.consumePendingAlertAction() })   // ✅ zorunlu
     }
 }
 ```

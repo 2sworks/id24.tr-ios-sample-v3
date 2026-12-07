@@ -36,6 +36,7 @@ final class OvdHostViewModel: HostModuleViewModel {
         case .frontHologram: return "hologram"
         case .backAlign:     return "arka yüz"
         case .completed:     return "tamamlandı"
+        @unknown default:    return "bilinmiyor"
         }
     }
 

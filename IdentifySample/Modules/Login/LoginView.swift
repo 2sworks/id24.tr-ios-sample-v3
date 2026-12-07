@@ -1714,6 +1714,7 @@ extension SdkModules {
         case .signature:         return "Signature"
         case .videoRecord:       return "Video Recorder"
         case .selfie:            return "Selfie"
+        case .selfieWithLiveness: return "Selfie with Liveness"
         case .waitScreen:        return "Call Wait Screen"
         default:                 return rawValue
         }

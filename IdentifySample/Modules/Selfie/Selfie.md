@@ -71,7 +71,7 @@ struct MySelfieView: View {
                 MyCameraPreview(camera: camera)
                 MyOval(aligned: vm.isFaceAligned, progress: vm.holdProgress)
                 Text(vm.guidanceText)
-                if vm.awaitingConfirmation {
+                if vm.selfieImage != nil && !vm.canContinue && !vm.isLoading {   // SDK ekranının koşulu
                     MyConfirm(image: vm.selfieImage, onConfirm: vm.confirmSelfie, onRetake: vm.reset)
                 }
             }
@@ -86,6 +86,7 @@ struct MySelfieView: View {
             vm.onSkipRequested = { coordinator.skipCurrentModule() }
             vm.onFlowFailed = { coordinator.finishFlowAsFailed() }
         }
+        .idErrorAlert($vm.errorMessage, onDismiss: { vm.consumePendingAlertAction() })   // ✅ zorunlu
     }
 }
 ```

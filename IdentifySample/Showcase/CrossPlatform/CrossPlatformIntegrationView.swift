@@ -5,7 +5,7 @@
 //  "Çapraz Platform (RN/Flutter)" rehber ekranı. React Native ve Flutter köprü
 //  iskeletlerini SampleApp içinde GÖMÜLÜ KOD olarak gösterir — gerçek .swift/.m/.ts/.dart
 //  dosyaları Xcode target'ına EKLENMEZ (derlemeyi etkilemez); burada yalnızca metin/kod
-//  parçacığı olarak sunulur. Tam dosyalar: SampleApp/docs/integration/.
+//  parçacığı olarak sunulur. Tam dosyalar: docs/integration/.
 //
 
 import SwiftUI
@@ -26,7 +26,7 @@ struct CrossPlatformIntegrationView: View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: IDSpacing.lg) {
 
-                Text("SDK'nın birleşik olay akışı (SDKEvent) RN ve Flutter köprülerine olduğu gibi taşınır. Aşağıdaki köprü iskeletlerini kopyalayıp projenize ekleyin. Tam dosyalar: SampleApp/docs/integration/")
+                Text("SDK'nın birleşik olay akışı (SDKEvent) RN ve Flutter köprülerine olduğu gibi taşınır. Aşağıdaki köprü iskeletlerini kopyalayıp projenize ekleyin. Tam dosyalar: docs/integration/")
                     .font(IDFont.bodySmall())
                     .foregroundColor(IDColor.adaptiveSubtitle(for: colorScheme))
 
@@ -75,6 +75,13 @@ struct CrossPlatformIntegrationView: View {
     static let rnBridge = """
     @objc(IdentifySdkModule)
     class IdentifySdkModule: RCTEventEmitter, SDKEventListener {
+      @MainActor private lazy var coordinator = SDKFlowCoordinator()
+      private var flowController: UIViewController?   // sunulan SDK ekranı
+      private var sessionFinished = false   // onFinished geldi mi
+      // Yanıt bekleyen çağrı: yalnız ilk yanıt işlenir
+      private var pendingSetup: (resolve: RCTPromiseResolveBlock, reject: RCTPromiseRejectBlock)?
+      private var setupID = 0
+
       override func supportedEvents() -> [String]! { ["onSDKEvent"] }
 
       override func startObserving() {
@@ -95,19 +102,50 @@ struct CrossPlatformIntegrationView: View {
       func setupSDK(_ o: NSDictionary,
                     resolver resolve: @escaping RCTPromiseResolveBlock,
                     rejecter reject: @escaping RCTPromiseRejectBlock) {
-        IdentifyManager.shared.setupSDK(
-          identId: o["identId"] as! String,
-          baseApiUrl: o["baseApiUrl"] as! String,
-          networkOptions: SDKNetworkOptions(timeoutIntervalForRequest: 30,
-                                            timeoutIntervalForResource: 30,
-                                            useSslPinning: false),
-          kpsData: nil,
-          signLangSupport: o["signLangSupport"] as? Bool ?? false,
-          nfcMaxErrorCount: o["nfcMaxErrorCount"] as? Int ?? 3,
-          turnKey: o["turnKey"] as! String
-        ) { _, room, err in
-          err == nil ? resolve(["result": room.result ?? false])
-                     : reject("E_SETUP", err!.localizedDescription, err)
+        DispatchQueue.main.async {
+          guard self.pendingSetup == nil, self.flowController == nil else {   // ör. çift dokunma
+            reject("E_BUSY", "Kurulum sürüyor ya da SDK ekranı açık", nil); return
+          }
+          self.setupID += 1
+          let id = self.setupID
+          self.pendingSetup = (resolve, reject)   // 120 sn zaman aşımı tam dosyada
+          self.sessionFinished = false
+          self.coordinator.prepareForSetup()   // ZORUNLU, setupSDK'dan ÖNCE
+          IdentifyManager.shared.setupSDK(
+            identId: o["identId"] as! String,
+            baseApiUrl: o["baseApiUrl"] as! String,
+            networkOptions: SDKNetworkOptions(timeoutIntervalForRequest: 30,
+                                              timeoutIntervalForResource: 30,
+                                              useSslPinning: false),
+            kpsData: nil,
+            signLangSupport: o["signLangSupport"] as? Bool ?? false,
+            nfcMaxErrorCount: o["nfcMaxErrorCount"] as? Int ?? 3,
+            turnKey: o["turnKey"] as! String,
+            onFinished: { [weak self] _ in     // sonuç JS'e 'session.finished' olayıyla gider
+              DispatchQueue.main.async {
+                self?.sessionFinished = true
+                self?.dismissFlowIfFinished()  // akış köke döndüyse ekranı kapatır (tam dosyada)
+              }
+            }
+          ) { [weak self] socket, room, err in
+            DispatchQueue.main.async {
+              guard let self = self, self.setupID == id, let p = self.pendingSetup else { return }
+              self.pendingSetup = nil
+              // err hiçbir zaman nil gelmez; başarılı kurulumda errorMessages boş olur
+              if let message = err?.errorMessages, !message.isEmpty {
+                p.reject("E_SETUP", message, nil); return
+              }
+              guard socket?.isConnected == true, room.result == true else {
+                p.reject("E_SETUP", "Socket bağlantısı kurulamadı", nil); return
+              }
+              guard self.presentFlow() else {  // SDK ekranını tam ekran sunar (tam dosyada)
+                self.coordinator.resetFlow()
+                p.reject("E_PRESENT", "SDK ekranını sunacak view controller bulunamadı", nil); return
+              }
+              self.coordinator.start()    // ilk modülü açar
+              p.resolve(["result": true])
+            }
+          }
         }
       }
     }
@@ -125,11 +163,12 @@ struct CrossPlatformIntegrationView: View {
     """
 
     static let rnUsage = """
-    import { IdentifySdk, SDKEvent } from './IdentifySdk';
+    import { IdentifySdk, SDKEvent } from './src/native/IdentifySdk';
 
     const sub = IdentifySdk.addEventListener((e: SDKEvent) => {
       switch (e.name) {
         case 'session.started':   break;
+        case 'session.finished':  /* nihai sonuç: e.metadata.result */ break;
         case 'session.completed': /* e.status === 'success' */ break;
         case 'session.failed':    /* e.metadata.reason */ break;
         case 'session.abandoned': /* e.metadata.lastScreen */ break;
@@ -171,6 +210,7 @@ struct CrossPlatformIntegrationView: View {
       public func onSDKEvent(_ event: SDKEvent) {
         DispatchQueue.main.async { [weak self] in self?.sink?(event.toDictionary()) }
       }
+      // handle(_:result:): setupSDK → prepareForSetup, sunum, start; setTheme … (tam dosyada)
     }
     """
 
@@ -184,13 +224,21 @@ struct CrossPlatformIntegrationView: View {
       factory SDKEvent.fromMap(Map m) => SDKEvent(/* m['name'], m['category'] ... */);
     }
 
+    class SetupOptions {
+      final String identId, baseApiUrl, turnKey;
+      final bool signLangSupport;
+      final int nfcMaxErrorCount;         // + selectedModules, showThankYouPage ...
+      const SetupOptions({required this.identId, /* ... */});
+      Map<String, dynamic> toMap() => {'identId': identId, /* 'baseApiUrl' ... */};
+    }
+
     class IdentifySdk {
       static const _m = MethodChannel('identify_sdk/methods');
       static const _e = EventChannel('identify_sdk/events');
       Stream<SDKEvent> get events =>
         _e.receiveBroadcastStream().map((x) => SDKEvent.fromMap(x as Map));
-      Future<bool> setupSDK(Map<String, dynamic> o) async =>
-        (await _m.invokeMethod('setupSDK', o))?['result'] ?? false;
+      Future<bool> setupSDK(SetupOptions o) async =>
+        ((await _m.invokeMethod<Map>('setupSDK', o.toMap()))?['result'] as bool?) ?? false;
     }
     """
 
@@ -198,14 +246,15 @@ struct CrossPlatformIntegrationView: View {
     final sdk = IdentifySdk();
     final sub = sdk.events.listen((e) {
       switch (e.name) {
+        case 'session.finished':  /* nihai sonuç: e.metadata['result'] */ break;
         case 'session.completed': /* e.status == success */ break;
         case 'session.abandoned': /* e.metadata['lastScreen'] */ break;
       }
     });
-    await sdk.setupSDK({
-      'identId': 'XXXX-XXXX', 'baseApiUrl': 'https://api.example.com/',
-      'turnKey': 'turn-secret', 'signLangSupport': false, 'nfcMaxErrorCount': 3,
-    });
+    await sdk.setupSDK(SetupOptions(
+      identId: 'XXXX-XXXX', baseApiUrl: 'https://api.example.com/',
+      turnKey: 'turn-secret', signLangSupport: false, nfcMaxErrorCount: 3,
+    ));
     // await sub.cancel();
     """
 
@@ -213,6 +262,7 @@ struct CrossPlatformIntegrationView: View {
     session.started                       // setupSDK
     module.<Modül>.presented/completed/failed/skipped
     call.connected / call.ended
+    session.finished    (oturum başına bir kez) // nihai sonuç: metadata.result
     session.completed   (status: success) // başarıyla kapandı
     session.failed      (status: failed)  // başarısız kapandı
     session.abandoned   (status: abandoned, metadata.lastScreen = nerede kaldı)

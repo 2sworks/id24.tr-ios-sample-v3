@@ -80,6 +80,8 @@ IdentifyManager.shared.nfcMsgHandler = { msg in
         }
     case .successfulRead:
         return "Okuma tamamlandı"
+    @unknown default:
+        return sdkText
     }
 }
 nfcVM.startNFC()

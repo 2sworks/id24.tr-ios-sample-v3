@@ -60,6 +60,7 @@ registry.override(.liveness) { MyLivenessView() }
 struct MyLivenessView: View {
     @EnvironmentObject var coordinator: SDKFlowCoordinator
     @StateObject private var vm = SDKLivenessViewModel()   // init ilk adımı zaten ister
+    @State private var resumeTask: Task<Void, Never>?
     let face = MyARFaceTracker()
 
     var body: some View {
@@ -74,15 +75,21 @@ struct MyLivenessView: View {
             vm.onRecordingReady = { face.start() }       // ✅ kamerayı kayıt hazır olunca aç
             vm.prepareRecording()                         // ✅ ekran kaydını başlatır
             face.onDetected = { step, snapshot in
-                guard step == vm.currentStep else { return }
-                face.pause()                              // yükleme sürerken ikinci tetik olmasın
+                guard step == vm.currentStep, !vm.isWaitingForNextStep, vm.errorMessage == nil else { return }
+                face.pause()                              // kareden sonra takip kısa süre kapalı
                 vm.uploadFrame(image: snapshot)           // ✅ başarıda sıradaki adım kendiliğinden gelir
+                let rules = SDKLivenessRules.default      // süre hazır ekranla aynı
+                let resumeAfter = rules.nextStepWait ? max(rules.nextStepDelay - 0.5, 0) : 2
+                resumeTask = Task { @MainActor in         // ✅ sonuç beklenmez, hata gelse de takip sürer
+                    try? await Task.sleep(nanoseconds: UInt64(resumeAfter * 1_000_000_000))
+                    if !Task.isCancelled, !vm.allStepsCompleted { face.resume() }
+                }
             }
         }
-        .onChange(of: vm.currentStep) { _ in if !vm.allStepsCompleted { face.resume() } }
-        .onDisappear { face.stop(); vm.abandonRecording() }
+        .onDisappear { resumeTask?.cancel(); face.stop(); vm.abandonRecording() }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in vm.noteWillResignActive() }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in vm.noteDidBecomeActive() }
+        .idErrorAlert($vm.errorMessage, onDismiss: { vm.consumePendingAlertAction() })   // ✅ zorunlu
     }
 }
 ```

@@ -199,6 +199,7 @@ IdentifyManager.shared.setupSDK(
         case .rejected, .neutral, .notCompleted: router.show(.failure(outcome.reason))
         case .cancelled:                         router.show(.abandoned)
         case .error:                             router.show(.error(outcome.errorMessage))
+        @unknown default:                        break
         }
         // outcome.terminateReason / outcome.statusSummary → panel kapattıysa birebir
     }
