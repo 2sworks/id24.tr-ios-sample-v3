@@ -931,7 +931,6 @@ public API ile yazılmış birebir kopyasıdır (bölüm 7-A).
 |---|---|---|
 | `IdentifyManager.shared.screenCaptureProtectionEnabled` | `false` | SDK ekranları ekran görüntüsünde ve kaydında boş görünür: [Ekran Koruması](docs/guides/screen-protection.md) |
 | `IdentifyManager.shared.selfieWithLivenessVideoEnabled` | `false` | Selfie + canlılık adımında video kaydına izin: [Video Kaydı](IdentifySample/Modules/SelfieWithLiveness/SelfieWithLiveness.md#video-kaydı-331) |
-| `SDKViewRegistry.supportsAppointmentFlow` | `nil` | Randevulu görüşme: [Randevulu Görüşme](docs/guides/appointment.md) |
 | `ScannerAutomation.default.manualCapturePolicy` | yönerge | "Manuel Çek" reddi: [IdentityScanner](docs/guides/identity-scanner.md#manuel-çek-reddi--manualcapturepolicy) |
 
 İşaret dili bilen temsilci yoksa çıkan bildirim ayarsız gelir:

@@ -176,12 +176,11 @@ public enum SDKCallNetworkQuality { case none, bad, medium, good }
 
 3.3.1'den itibaren okuma iptal ya da zaman aşımıyla biterse ekran görüşmeye döner.
 
-### İşaret dili / randevu / kopma
+### İşaret dili / kopma
 | Üye | Tip | Anlam |
 |---|---|---|
 | `showSignLangGate` | `Bool` (r/w) | İşaret dili kapısını göster |
 | `showNoSignLanguageAgent` | `Bool` (3.3.1) | İşaret dili bilen temsilci yok bildirimi. Ayrıntı: [SignLang](../SignLang/SignLang.md#temsilci-yoksa-331) |
-| `appointment` | `SDKAppointmentController` (3.3.1) | Randevu akışı. Ayrıntı: [Randevulu Görüşme](../../../docs/guides/appointment.md) |
 | `showLostConnection` | `Bool` (r/w) | Bağlantı-koptu overlay'i |
 
 ### Video (WebRTC)
@@ -208,7 +207,6 @@ Ayrıntı: [Arka Kamera Odağı](#arka-kamera-odağı-330).
 | `checkSignLangIfNeeded()` | Kapı bekliyorsa (`signLangSupport: true`, `signLangPreference` `nil`) işaret dili kapısını açar |
 | `signLangCompleted()` | İşaret dili adımını tamamlar |
 | `confirmNoSignLanguageAgent(coordinator:)` | "Temsilci yok" bildirimi onaylandı: oturumu kapatır, kapanış ekranı açılmaz (3.3.1) |
-| `exitFromAppointment(coordinator:)` | Randevu kartından çıkış: oturum kapanır, randevu geçerli kalır (3.3.1) |
 | `acceptCall()` | Çağrıyı kabul eder (`manager.acceptCall`) — TURN kimliği + SDP offer. Çalan çağrı yoksa ya da bağlantı kapanıyorsa **başarısız döner** ve `errorMessage` dolar |
 | `terminateCall(coordinator:)` | Görüşmeyi bitirir + ThankYou'yu `.notCompleted` ile açar (`showThankYouPage: false` ise akış aşağı kayarak kapanır). Dinleyiciyi geri vermez. Sonuç: `onFinished` → `notCompleted` / `userEndedCall`. Panelin kapatması (`terminateCall`) için: [Görüşmenin Kapanışı](../../../docs/guides/websocket.md#görüşmenin-kapanışı--terminatecall) |
 | `verifySMS()` | SMS kodunu doğrular (`manager.smsVerification`) |
@@ -380,12 +378,6 @@ SDKTheme.shared.capture.showsFocusIndicator = false   // kare çizilmez, odak yi
 
 Görüşme sırasında kamera durursa görüntü kendiliğinden yeniden açılır. Kullanıcıya uyarı
 çıkmaz.
-
-## Randevulu Görüşme (3.3.1)
-
-Projede randevu açıksa bekleme ekranında "Randevu Al" çıkar. Hiçbir ekranı override etmediyseniz
-kendiliğinden çalışır. Kendi görüşme ekranınız varsa randevu kapalı başlar. Açmak için:
-[Randevulu Görüşme](../../../docs/guides/appointment.md).
 
 ---
 

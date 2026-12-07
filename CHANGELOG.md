@@ -16,7 +16,6 @@ Güncel kurulum ve dökümantasyon için [README](README.md)'ye dönebilirsiniz.
 - Ekran görüntüsü ve ekran kaydı koruması: `screenCaptureProtectionEnabled`, varsayılan kapalı ([Ekran Koruması](docs/guides/screen-protection.md)).
 - Canlılıklı selfie videosu: sunucuda `liveness_recording` açık ve uygulama izin vermişse (`selfieWithLivenessVideoEnabled`, varsayılan kapalı) oval kontrolünün videosu kaydedilip yükleniyor ([Video Kaydı](IdentifySample/Modules/SelfieWithLiveness/SelfieWithLiveness.md#video-kaydı-331)).
 - "Manuel Çek"e basılıp kare kontrolden geçmediğinde ne olacağı seçilebiliyor: yönerge (varsayılan), kareyi okutmak ya da taramayı hata mesajıyla bitirmek (`ScannerAutomation.default.manualCapturePolicy`).
-- Görüşme: randevulu görüşme. Müşteri bekleme ekranından randevu alıyor, saatini değiştiriyor ya da iptal ediyor ([Randevulu Görüşme](docs/guides/appointment.md)).
 - Görüşme: işaret dili bilen temsilci yoksa bekleme ekranında bildirim çıkıyor, düğme oturumu kapatıyor ([İşaret Dili](IdentifySample/Modules/SignLang/SignLang.md#temsilci-yoksa-331)).
 
 **Değişti**

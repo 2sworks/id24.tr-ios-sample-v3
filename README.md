@@ -261,7 +261,6 @@ Modüllerin altında yatan sistemleri anlamak için:
 | [Thread Modeli ve Swift 6](docs/guides/concurrency.md) | Hangi bildirim hangi thread'de gelir, Swift 6 geçiş planı |
 | [Modül Gereksinimleri](docs/guides/module-requirements.md) | Her modülün Info.plist anahtarları, ek ayarları ve kütüphaneleri |
 | [Oturum Çıkışları](docs/guides/session-exit.md) | SDK nasıl kapandı (`onFinished` / `SDKFlowOutcome`), tüm çıkış yolları, kapanış sonrası yönlendirme |
-| [Randevulu Görüşme](docs/guides/appointment.md) | Randevu akışını açma, host'un okuduğu bilgiler, kendi görüşme ekranında randevu |
 | [Ekran Koruması](docs/guides/screen-protection.md) | Ekran görüntüsü ve ekran kaydında SDK ekranlarını gizleme |
 | [Tema](docs/guides/theming.md) | `SDKTheme` — renk/font/ikon/metrik/bileşen override, rol renkleri, JSON ile tema |
 | [3.1.0 Değişiklikleri](docs/guides/migration-3.1.0.md) | Tema paketiyle gelen yenilikler, değişenler ve geçiş adımları |

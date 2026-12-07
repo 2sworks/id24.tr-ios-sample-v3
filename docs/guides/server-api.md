@@ -115,7 +115,6 @@ yaradıkları:
 | `video_record_speech*`, `speech_expected_sentence`, `video_record_duration` | Kısa videoda sesli okuma doğrulaması. `video_record_duration` milisaniye cinsinden (6000 = 6 sn). Doğrulama okunacak metne göre açılır: `video_record_read_text` (yoksa `speech_expected_sentence`) doluysa açık, boşsa kapalıdır. `video_record_speech` bayrağı bunu değiştirmez |
 | `agent_view_scale` | Görüşmede agent görüntüsünün oranı |
 | `hide_call_answer_screen` | Çağrı cevaplama ekranını gizler, zil çalmaz. `hideCallAnswerScreen` her oda yanıtında bu değerle yeniden yazılır. Hazır görüşme ekranı çağrıyı kendisi yanıtlar; kendi ekranınızda `acceptCall()`'u siz çağırın ([CallScreen](../../IdentifySample/Modules/CallScreen/CallScreen.md)) |
-| `appointment_enabled` | `true` ise [randevulu görüşme](appointment.md) açılabilir (3.3.1). Yalnız JSON `true` sayılır |
 | `request_max_body_size` | Yükleme boyutu sınırı (sunucu belirler) |
 | `sdk_log_api_url` | Online logların gönderildiği adres |
 
