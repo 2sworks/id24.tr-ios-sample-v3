@@ -392,8 +392,8 @@ Görüşme sırasında kamera durursa görüntü kendiliğinden yeniden açılı
   [SignLang rehberi](../SignLang/SignLang.md).
 - **İşaret dili bilen temsilci yoksa (3.3.1):** kendi ekranınızda `showNoSignLanguageAgent`
   bildirimini siz gösterirsiniz. Göstermezseniz müşteri sırada beklemeye devam eder. Örnek
-  uygulamadaki `CallScreenCustomView` bu bildirimi göstermez;
-  [kodu ekleyin](../SignLang/SignLang.md#temsilci-yoksa-331).
+  uygulamadaki `CallScreenCustomView` bu bildirimi gösterir; kodu:
+  [SignLang rehberi](../SignLang/SignLang.md#temsilci-yoksa-331).
 - **Cevapsız çağrı (3.3.1):** çalma durur, müşteri bekleme ekranında kalır. Temsilcinin sonraki
   araması yeni çağrı olarak çalar.
 - **Bağlantı koparsa:** `showLostConnection` overlay'i devreye girer —
