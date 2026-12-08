@@ -37,10 +37,15 @@ enum ShowcaseControl: Identifiable {
     ///   ViewModel üzerindedir (socket aksiyonları) — yeniden kurmak o durumu siler.
     case action(title: String, note: String, reloads: Bool = true, run: () -> Void)
 
+    /// Elle girilen değer. Yazıldıkça kaydedilir; popup kapanınca modül yeniden kurulur.
+    case text(title: String, note: String, placeholder: String, keyboard: UIKeyboardType = .default,
+              get: () -> String, set: (String) -> Void)
+
     var id: String {
         switch self {
         case .flag(let title, _, _, _):    return "flag-" + title
         case .action(let title, _, _, _):  return "action-" + title
+        case .text(let title, _, _, _, _, _): return "text-" + title
         }
     }
 }
@@ -272,7 +277,51 @@ struct ShowcaseScenarioSheet: View {
                 .foregroundColor(IDColor.adaptiveTitle(for: colorScheme))
                 .multilineTextAlignment(.leading)
             }
+
+        case .text(let title, let note, let placeholder, let keyboard, let get, let set):
+            HStack(alignment: .top, spacing: 6) {
+                Text(bullet)
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundColor(IDColor.adaptiveSubtitle(for: colorScheme))
+                    .padding(.top, 3)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title).font(IDFont.caption(.medium))
+                    ShowcaseTextInput(placeholder: placeholder, keyboard: keyboard, initial: get()) {
+                        set($0)
+                        ShowcaseScenarioState.shared.flagChanged()
+                    }
+                    Text(note)
+                        .font(.system(size: 10))
+                        .foregroundColor(IDColor.adaptiveSubtitle(for: colorScheme))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
         }
+    }
+}
+
+/// Paneldeki metin alanı. Metin kendi durumunda tutulur: panel `revision` artırmadığı için
+/// yazarken alan yeniden kurulmaz, klavye kapanmaz.
+private struct ShowcaseTextInput: View {
+    let placeholder: String
+    let keyboard: UIKeyboardType
+    let onChange: (String) -> Void
+    @State private var text: String
+
+    init(placeholder: String, keyboard: UIKeyboardType, initial: String, onChange: @escaping (String) -> Void) {
+        self.placeholder = placeholder
+        self.keyboard = keyboard
+        self.onChange = onChange
+        _text = State(initialValue: initial)
+    }
+
+    var body: some View {
+        TextField(placeholder, text: $text)
+            .font(IDFont.bodyRegular())
+            .textFieldStyle(.roundedBorder)
+            .keyboardType(keyboard)
+            .autocorrectionDisabled()
+            .onChange(of: text) { onChange($0) }
     }
 }
 
@@ -734,8 +783,17 @@ enum ShowcaseScenarios {
         case "nfc":
             return [
                 .init(title: "MRZ ön-doldurma",
-                      note: "Çip okuma anahtarı bu üç alandan üretilir.",
+                      note: "Çip okuma anahtarı bu üç alandan üretilir. Alana yazınca useKpsData açılır.",
                       controls: [
+                        .text(title: "Seri no", note: "mrzDocNo", placeholder: "A12B34567", keyboard: .asciiCapable,
+                              get: { m.mrzDocNo },
+                              set: { m.mrzDocNo = Self.mrzValue($0); m.useKpsData = true }),
+                        .text(title: "Doğum tarihi", note: "mrzBirthDay, YYMMDD", placeholder: "900101", keyboard: .numberPad,
+                              get: { m.mrzBirthDay },
+                              set: { m.mrzBirthDay = Self.mrzValue($0); m.useKpsData = true }),
+                        .text(title: "Son geçerlilik", note: "mrzValidDate, YYMMDD", placeholder: "300101", keyboard: .numberPad,
+                              get: { m.mrzValidDate },
+                              set: { m.mrzValidDate = Self.mrzValue($0); m.useKpsData = true }),
                         .flag(title: "useKpsData",
                               note: "Açıkken alanlar hazır gelir, kullanıcı elle girmez.",
                               get: { m.useKpsData }, set: { m.useKpsData = $0 }),
@@ -974,6 +1032,11 @@ enum ShowcaseScenarios {
                                 note: "Hak bitince akış başarısız biter.",
                                 run: { limits.set(SDKModuleLimits(comparison: .manual(2), onExhausted: .fail), for: module) })
                      ])
+    }
+
+    /// MRZ alanına yazılan değer: boşluksuz, büyük harf (çip anahtarı MRZ'deki gibi okunur).
+    static func mrzValue(_ raw: String) -> String {
+        raw.filter { !$0.isWhitespace }.uppercased()
     }
 
     /// Otomatik fenerin eşikleri. Arka yüz kendi zamanlama ayarını kullandığı için ikisi birlikte yazılır.
