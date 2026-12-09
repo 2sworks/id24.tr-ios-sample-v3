@@ -69,14 +69,35 @@ Sözlük anahtarı `SDKKeyword`'ün ham değeridir ve büyük/küçük harfe duy
 
 ### 3. Dosyadan yükleme
 
-Metinleri bir JSON dosyasına koyup tek seferde yükleyebilirsiniz. Dosyayı sunucudan
-indirirseniz metinleri uygulamayı güncellemeden değiştirmiş olursunuz.
+Metinleri bir JSON dosyasına koyup tek seferde yükleyebilirsiniz. Her dil için ayrı bir dosya
+hazırlayın. Dosyayı sunucudan indirirseniz metinleri uygulamayı güncellemeden değiştirmiş
+olursunuz.
+
+Dosya tek seviyeli bir sözlüktür. Anahtar `SDKKeyword`'ün ham değeri, değer o dildeki metindir.
+İç içe nesne, dizi ya da sayı kullanmayın. `*Tts` ile biten anahtarlar sesli okunan cümleyi
+değiştirir.
+
+`sdk_texts_tr.json`:
+
+```json
+{
+  "Connect": "Bağlan",
+  "SelfieFrameInstruction": "Yüzünüzü çerçeveye alın",
+  "SelfieTts": "Lütfen yüzünüzü ekrandaki çerçeveye hizalayın."
+}
+```
+
+Dosyayı Xcode'da projenize ekleyin ve uygulama hedefinizi işaretleyin (Target Membership).
+Hedefe eklenmeyen dosya `Bundle.main` içinde bulunmaz.
 
 ```swift
 if let url = Bundle.main.url(forResource: "sdk_texts_tr", withExtension: "json") {
     SDKLocalization.shared.loadOverrides(from: url, language: .tr)
 }
 ```
+
+Dosya okunamazsa ya da biçimi yanlışsa `loadOverrides` `false` döner ve hiçbir metni
+değiştirmez. Dosyada olmayan anahtarlar SDK'nın kendi metniyle kalır.
 
 `clearOverrides()` bütün ezmeleri kaldırır, `clearCache()` çeviri önbelleğini yeniler.
 
