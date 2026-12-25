@@ -95,7 +95,7 @@ dosyanın üzerinde yaparsınız.
 | `.callScreen` | `Modules/CallScreen/CallScreenCustomView.swift` | CustomKit (`CustomComponents.swift`, `CustomScreens.swift`), `SignLangCustomView`, `LostConnectionCustomView` |
 | `.thankYou(_)` | `Modules/ThankYou/ThankYouCustomView.swift` | — |
 | (görüşme içi) | `Modules/SignLang/SignLangCustomView.swift` | — |
-| (katman) | `Modules/LostConnection/LostConnectionCustomView.swift` | — |
+| (katman, `registry.lostConnection`) | `Modules/LostConnection/LostConnectionCustomView.swift` | — |
 
 CustomKit `Modules/CustomKit/` altında dört dosyadan oluşuyor:
 

@@ -8,8 +8,9 @@
 //  Bu ekran bir akış rotası değildir:
 //    • Görüşme sırasında: görüşme ekranı `SDKCallScreenViewModel.showLostConnection` ile açar
 //      (bkz. CallScreenCustomView).
-//    • Görüşme dışındaki modüllerde: `SDKFlowHostView` SDK ekranını kendisi açar
-//      (`coordinator.showLostConnection`); bu kapak şu an registry ile değiştirilemez.
+//    • Görüşme dışındaki modüllerde: `SDKFlowHostView` açar (`coordinator.showLostConnection`).
+//      Yerine bu ekranı koymak için `registry.lostConnection { actions in … }` kullanılır
+//      (bkz. LostConnection.md).
 //
 //  ViewModel kullanımı:
 //    reconnect()                        yeniden bağlanmayı başlatır

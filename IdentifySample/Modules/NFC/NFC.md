@@ -119,6 +119,12 @@ anahtarla tekrarlanır. Düzeltilen değerleri `sdkBackInfo.idDocumentNumberMRZ`
 `idValidDateMRZ` alanlarına da yazın (tarihler MRZ biçiminde, `yyMMdd`). Hazır VM bunu
 `saveManualDates()`'te kendisi yapar.
 
+Çip okunurken aynı bilgilerle gelen ikinci `manager.startNFC` çağrısı yeni NFC penceresi açmaz, süren
+okumanın sonucunu alır. Belge no, doğum ya da geçerlilik tarihi değiştiyse süren okuma
+`NFCPassportReaderError.UserCanceled` ile biter ve yenisi başlar. Hata geri çağrısının içinden hemen yeniden başlatılan okuma, önceki NFC oturumu
+kapanınca açılır. Oturum kapanınca süren okuma da durur. SDK 3.3.1 ve öncesinde bu iki durumda okuma `session.invalid(203)` (sistem meşgul)
+hatasıyla kapanıyordu.
+
 ## Sinyal Zinciri — Perde Arkası
 
 ```

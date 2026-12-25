@@ -818,6 +818,16 @@ Derinlik kullanımını `selfieWithLivenessTrueDepth` ile seçersiniz (`.automat
 | Cihaz seçilen modu desteklemiyor (akış kurulurken anlaşıldı) | `faceTrackingFallback`'e göre Selfie gelir ya da modül çıkar | `[selfieWithLiveness]` | | |
 | Cihazın desteklemediği, ekranın içinde anlaşıldı | Uyarıdan sonra modül atlanır, akış sıradaki modülle sürer. Tek/son modülse `approved / allModulesCompleted` | `[selfieWithLiveness]` | ThankYou, başarılı | 4100 |
 
+Yüz uyuşmadığında ve hak bittiğinde `error.shown` olayı gelir; `metadata` içindeki `code` sebebi,
+`attemptsLeft` kalan hakkı taşır. Çekimden önce tutma bozulursa `liveness.interrupted` gelir
+(bkz. [Olaylar](events.md#başlangıç-görüşme-ve-hata-olayları)).
+
+Kendi ekranınızı yazdıysanız hak bitince akışı bitiren çağrıyı siz bağlarsınız: `vm.onFlowFailed`
+içinde `coordinator.finishFlowAsFailed()`, `vm.onSkipRequested` içinde
+`coordinator.skipCurrentModule()`. Hata uyarısı kapanınca `vm.consumePendingAlertAction()`
+çağrılmalıdır. Bunlardan biri eksikse akış ekranda kalır ve `onFinished` gelmez. `onFlowFailed` ya
+da `onSkipRequested` bağlı değilse SDK loga uyarı yazar.
+
 ### 8.7 Hazırlık (`prepare`) — log adı `Prepare`
 
 İzinlerin (kamera, mikrofon…) istendiği bilgilendirme adımı. Karşılaştırma yok.

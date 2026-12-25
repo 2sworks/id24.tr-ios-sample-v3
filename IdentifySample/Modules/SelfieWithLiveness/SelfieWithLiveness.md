@@ -99,6 +99,24 @@ struct MySwlView: View {
 }
 ```
 
+Hak bitince akışı bu bağlantılar bitirir. `onFlowFailed`, `onSkipRequested` ya da
+`consumePendingAlertAction()` eksikse ekran açık kalır ve `onFinished` gelmez.
+
+### Başarısız denemeyi izlemek
+
+İki olay `IdentifyManager.shared.eventDelegate` üzerinden gelir; ViewModel'i kullanan özel ekranda da
+çalışır, ek çağrı gerekmez:
+
+| Olay | Ne zaman | `metadata` |
+|---|---|---|
+| `liveness.interrupted` | Ovalde tutma başladıktan sonra bozuldu; hak düşmez | `reason`, `ovalPhase` |
+| `error.shown` | Karşılaştırma geçmedi ya da hak bitti | `code`, `source`, varsa `attemptsLeft` |
+
+`reason` değerleri: `noFace`, `multipleFaces`, `deviceTilted`, `tooBright`, `tiltedUp`, `tiltedDown`,
+`tooClose`, `tooFar`, `tooHigh`, `tooLow`, `tooLeft`, `tooRight`, `notFitting`. `tiltedUp` ve
+`tiltedDown` yalnız ARKit yolunda gelir. `tooHigh` ve `tooLow` yüzün ovaldeki yerini, `tooLeft` ve
+`tooRight` yüzün kaydırılacağı yönü söyler. Uygulama arka plana gidince olay gelmez.
+
 `SDKFaceObservation` ARKit yolunun girdisidir: `center` (yüz çıpasının önizlemedeki noktası —
 `sceneView.projectPoint` ile ekran alır), `depthMeters` (`abs(transform.columns.3.z)`),
 `pitch` (`transform.columns.2.y`), `ambientIntensity` (`lightEstimate`). Tam kalıp

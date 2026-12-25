@@ -18,6 +18,7 @@ Kopmanın nasıl tespit edildiği ve reconnect'in perde arkası için:
 | Backend key | — (overlay; ayrı rota yok) |
 | Tetikleyici | Global `.connectionErr` yayını (reachability veya soket kopması) / `SDKCallScreenViewModel.showLostConnection` |
 | Drop-in view | `SDKLostConnectionView` |
+| Kendi ekranınız | `registry.lostConnection { actions in … }` |
 | ViewModel | `SDKLostConnectionViewModel` |
 | Dış dünya | **Soket** reconnect (`manager.reconnectToSocket`) |
 
@@ -47,13 +48,18 @@ yayını overlay'i otomatik tetikler.
 
 ## Kendi Tasarımınızla
 
-> **Çalışan tam örnek:** [LostConnectionCustomView.swift](LostConnectionCustomView.swift) — SDK ekranının yalnızca public API ile yazılmış birebir karşılığı. Değişiklik yapmadan takıldığında SDK ekranıyla aynı sonucu verir; özelleştirme bu dosya üzerinde yapılır. Bu ekran bir rota değildir; özel görüşme ekranı ([CallScreenCustomView.swift](../CallScreen/CallScreenCustomView.swift)) içinden açılır.
+> **Çalışan tam örnek:** [LostConnectionCustomView.swift](LostConnectionCustomView.swift) — SDK ekranının yalnızca public API ile yazılmış birebir karşılığı. Değişiklik yapmadan takıldığında SDK ekranıyla aynı sonucu verir; özelleştirme bu dosya üzerinde yapılır. Bu ekran bir rota değildir; `registry.override` yerine `registry.lostConnection` ile takılır. Özel görüşme ekranı ([CallScreenCustomView.swift](../CallScreen/CallScreenCustomView.swift)) onu kendi içinden açar.
 >
 > Paylaşılan parçalar (kamera önizlemesi, video görünümü, banner) [CustomKit](../CustomKit/) klasöründedir. Örnek uygulamada hamburger menü → **Modül Özelleştirme → Tam Özel Ekranlar** ile açılıp kapatılır.
 
+Kayıt bir kez yapılır; ekran görüşmede de öbür modüllerde de SDK'nınkinin yerine açılır. Görüşme
+ekranını da kendiniz yazdıysanız oradaki kapağı siz açarsınız, bu kayıt ona uygulanmaz.
 
 ```swift
+registry.lostConnection { actions in MyLostConnectionView(actions: actions) }
+
 struct MyLostConnectionView: View {
+    let actions: SDKLostConnectionActions
     @StateObject private var vm = SDKLostConnectionViewModel()
 
     var body: some View {
@@ -62,18 +68,28 @@ struct MyLostConnectionView: View {
             if vm.isReconnecting { ProgressView() }
             Button("Yeniden bağlan") { vm.reconnect() }       // ✅ reconnectToSocket
                 .disabled(!vm.canReconnect)
+            Button("Çıkış") { actions.exit() }
         }
         .onAppear {
-            vm.onReconnectCompleted = { /* overlay'i kapat */ }
-            vm.onReconnectCompletedWithStatus = { isWaitingRoom, statusType in
-                /* isWaitingRoom false ise panel olumlu karar vermiştir: sonuç ekranına geç */
-            }
+            vm.onReconnectCompleted = { actions.onReconnectCompleted() }
+            vm.onReconnectCompletedWithStatus = { actions.onReconnectCompletedWithStatus($0, $1) }
             vm.startAutoRetry()     // SDKAttemptLimits.shared.connection izin veriyorsa kendisi dener
         }
         .onDisappear { vm.stopAutoRetry() }
     }
 }
 ```
+
+---
+
+## `SDKLostConnectionActions`
+
+| Üye | Anlam |
+|---|---|
+| `isInCall: Bool` | Ekran görüşmede mi açıldı |
+| `onReconnectCompleted()` | Soket bağlanınca çağırın: ekran kapanır, modül baştan başlar; görüşmede bekleme odasına dönülür |
+| `onReconnectCompletedWithStatus(_:_:)` | Panelin statü yanıtını SDK'ya iletir |
+| `exit()` | Kullanıcı vazgeçti: `onFinished` `cancelled / userExited` ile gelir, oturum kapanır, akış köke döner. Onay sormaz; gerekiyorsa önce siz sorun |
 
 ---
 

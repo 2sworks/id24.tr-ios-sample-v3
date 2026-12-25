@@ -96,6 +96,7 @@ Soket ve TURN kapanmaları ile uygulamanın ön plana ya da arka plana geçmesi 
 | `call.liveness.faceFound` | `call` | Görüşme canlılığı yüzü gördüğünde | yok |
 | `call.liveness.faceLost` | `call` | Yüz birkaç kare üst üste görünmeyince | yok |
 | `call.liveness.verified` | `call` | Gereken hareketler yapıldı ve yüz yeterli süre göründü. `status` `completed` | `actions` |
+| `liveness.interrupted` | `module` | Selfie + Canlılık ekranında ovalde tutma başladıktan sonra bozulduğunda. Her tutma için en çok bir kez gelir, deneme hakkı düşmez. `status` `info` | `module` `Selfie With Liveness`, `message` ekrandaki yönerge, `metadata`: `reason`, `ovalPhase` (`small`, `large`) |
 | `error.shown` | `error` | Bir modül hata bildirdiğinde, `SDKErrorConfig` gösterimi kapalı olsa da. `status` `failed` | `module` kısa adla (`nfc`), `message`, `metadata`: `code`, `source`, varsa `captureMode` ve `attemptsLeft` |
 
 ### Oturum Sonucu Olayları (3.1.0)

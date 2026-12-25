@@ -217,7 +217,8 @@ olduğunda bildirilir.
         oturum kapanır (exitSDK, sonuç: cancelled)
 ```
 
-Kullanıcı ara ekrana geri dönüp oradan yeniden ilerlerse aynı ekran bir kez daha açılır:
+Kullanıcı ara ekrana geri dönüp oradan yeniden ilerlerse sıra kaldığı yerden devam eder. Aynı ekran
+ikinci kez açılmaz, kuyrukta başka ara ekran kaldıysa önce o gelir:
 
 ```
         ┌─────────┐ ┌────────┐ ╭┄┄┄┄┄┄┄┄┄┄┄╮
@@ -226,16 +227,12 @@ Kullanıcı ara ekrana geri dönüp oradan yeniden ilerlerse aynı ekran bir kez
             │
             │ advanceExternal()
             ▼
-        ┌─────────┐ ┌────────┐ ╭┄┄┄┄┄┄┄┄┄┄┄╮ ╭┄┄┄┄┄┄┄┄┄┄┄╮
- path   │ prepare │ │ idCard │ ┆ nfcRehber ┆ ┆ nfcRehber ┆   aynı ekran ikinci kez açıldı
-        └─────────┘ └────────┘ ╰┄┄┄┄┄┄┄┄┄┄┄╯ ╰┄┄┄┄┄┄┄┄┄┄┄╯
-            │
-            │ advanceExternal()
-            ▼
-        ┌─────────┐ ┌────────┐ ╭┄┄┄┄┄┄┄┄┄┄┄╮ ╭┄┄┄┄┄┄┄┄┄┄┄╮ ┌─────┐
- path   │ prepare │ │ idCard │ ┆ nfcRehber ┆ ┆ nfcRehber ┆ │ nfc │
-        └─────────┘ └────────┘ ╰┄┄┄┄┄┄┄┄┄┄┄╯ ╰┄┄┄┄┄┄┄┄┄┄┄╯ └─────┘
+        ┌─────────┐ ┌────────┐ ╭┄┄┄┄┄┄┄┄┄┄┄╮ ┌─────┐
+ path   │ prepare │ │ idCard │ ┆ nfcRehber ┆ │ nfc │
+        └─────────┘ └────────┘ ╰┄┄┄┄┄┄┄┄┄┄┄╯ └─────┘
 ```
+
+SDK 3.3.1 ve öncesinde bu durumda `nfcRehber` ikinci kez açılıyordu.
 
 #### Entegratör neyi yapabilir, neyi yapamaz
 
@@ -263,8 +260,6 @@ Kullanıcı ara ekrana geri dönüp oradan yeniden ilerlerse aynı ekran bir kez
   doğrudan sonuca gider ve eklenen ekranları atlar; soketle biten görüşme onları gösterir.
 - `advanceExternal()` düğmesini ilk dokunuşta kilitleyin. Kuyrukta bekleyen ekran varken çift
   dokunuş bir ara ekranı atlatabilir.
-- Geri dönüşte ara ekranın ikinci kez açılması yalnızca geri gidilebilen bir modülün önüne
-  eklenen ekranda olur.
 
 ---
 
